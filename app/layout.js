@@ -138,6 +138,7 @@ export default function RootLayout({ children }) {
         <meta property="og:url" content={SITE_URL} />
         <link rel="image_src" href={ogImageUrl} />
         <meta name="theme-color" content="#07090e" />
+        <meta name="google-adsense-account" content="ca-pub-1407777244890571" />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var s=localStorage.getItem('theme')||'light';var r=s;if(s==='system'){r=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',r);document.documentElement.classList.add(r);}catch(e){}})();`,
