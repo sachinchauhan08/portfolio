@@ -222,6 +222,26 @@ export default function VideoIntro() {
     if (videoRef.current && !videoRef.current.paused) videoRef.current.pause()
   }, [])
 
+  useEffect(() => {
+    const el = cinemaRef.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const tween = gsap.fromTo(
+      el,
+      { opacity: 0, y: 20, scale: 0.97 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.8,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      }
+    )
+    return () => tween.kill()
+  }, [])
+
   function handleLoadedMetadata(e) {
     mediaReadyRef.current = e.currentTarget.readyState >= 3
   }
@@ -386,11 +406,21 @@ export default function VideoIntro() {
           {/* Glass frame highlight */}
           <div className={styles.frameGlow} aria-hidden="true" />
 
-          {/* Corner brackets for the cinematic look */}
-          <span className={`${styles.corner} ${styles.cornerTL}`} aria-hidden="true" />
-          <span className={`${styles.corner} ${styles.cornerTR}`} aria-hidden="true" />
-          <span className={`${styles.corner} ${styles.cornerBL}`} aria-hidden="true" />
-          <span className={`${styles.corner} ${styles.cornerBR}`} aria-hidden="true" />
+          {/* Studio viewfinder HUD */}
+          <div className={styles.hudTopLeft} aria-hidden="true">
+            <span className={styles.hudDot} />
+            <span className={styles.hudText}>INTRO FILM</span>
+          </div>
+
+          <button
+            type="button"
+            className={styles.skipCta}
+            onClick={scrollNext}
+            aria-label="Scroll to portfolio"
+          >
+            <span>Explore Portfolio</span>
+            <span className={styles.skipArrow} aria-hidden="true">&darr;</span>
+          </button>
 
           {audioChoice === 'pending' && (
             <div className={styles.permissionOverlay} role="dialog" aria-modal="true" aria-labelledby="intro-audio-title">

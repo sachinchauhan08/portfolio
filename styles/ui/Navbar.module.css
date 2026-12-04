@@ -20,11 +20,12 @@
     background: var(--navbar-bg);
     backdrop-filter: blur(24px) saturate(160%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
-    border: 1px solid var(--border-glass);
+    border: 1px solid var(--border-glass-light);
     border-radius: 9999px;
     box-shadow:
-        0 10px 34px -12px rgba(0, 0, 0, 0.55),
-        0 0 1px 1px rgba(255, 255, 255, 0.04);
+        0 12px 36px -12px rgba(0, 0, 0, 0.45),
+        0 0 28px -10px var(--accent-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
     color: var(--navbar-text);
     transition:
         background 0.35s ease,
@@ -34,6 +35,14 @@
         transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
         visibility 0.4s ease;
     will-change: transform, opacity;
+}
+
+.header:hover {
+    border-color: var(--border-accent);
+    box-shadow:
+        0 16px 42px -12px rgba(0, 0, 0, 0.52),
+        0 0 36px -8px var(--accent-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 /* ── Hidden over the intro video slide ─────────────────────── */

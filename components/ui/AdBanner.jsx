@@ -14,9 +14,19 @@ export default function AdBanner({
   const clientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || 'ca-pub-1407777244890571'
 
   useEffect(() => {
-    if (!clientId) return
+    if (!clientId || !slot || clientId === 'ca-pub-XXXXXXXXXXXXXXXX') return
     const el = adRef.current
     if (!el) return
+
+    // Load AdSense script only on pages that render AdBanner (e.g., /blog)
+    const scriptSelector = 'script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]'
+    if (!document.querySelector(scriptSelector)) {
+      const script = document.createElement('script')
+      script.async = true
+      script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${clientId}`
+      script.crossOrigin = 'anonymous'
+      document.head.appendChild(script)
+    }
 
     // If this banner has already pushed or AdSense has already processed this ins element, do not push again
     if (

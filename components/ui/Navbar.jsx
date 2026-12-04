@@ -56,8 +56,6 @@ export default function Navbar() {
   const indicatorRef = useRef(null)
   const linkRefs = useRef({})
 
-  // The intro slide (0) is the full-bleed video stage: hide the navbar there.
-  const isIntro = activeSection === 'Intro'
   const activeNavIndex = NAV_ITEMS.findIndex((item) => item.label === activeSection)
   const activeNavItem = NAV_ITEMS[activeNavIndex] ?? NAV_ITEMS[0]
 
@@ -155,7 +153,7 @@ export default function Navbar() {
     const target = linkRefs.current[activeSection]
     const reduce = prefersReducedMotion()
 
-    if (!target || isIntro || menuOpen) {
+    if (!target || activeSection === 'Intro' || menuOpen) {
       gsap.to(indicator, { opacity: 0, duration: reduce ? 0 : 0.25, ease: 'power2.out' })
       return
     }
@@ -167,7 +165,7 @@ export default function Navbar() {
       duration: reduce ? 0 : 0.45,
       ease: 'power3.out',
     })
-  }, [activeSection, isIntro, menuOpen])
+  }, [activeSection, menuOpen])
 
   useEffect(() => {
     positionIndicator()
@@ -231,8 +229,7 @@ export default function Navbar() {
   return (
     <header
       ref={headerRef}
-      className={`${styles.header} ${isIntro ? styles.headerHidden : ''}`}
-      aria-hidden={isIntro ? 'true' : undefined}
+      className={styles.header}
     >
       {/* ── Menu list (desktop) ────────────────────────────── */}
       <nav ref={navRef} className={styles.navLinks} aria-label="Main Navigation">

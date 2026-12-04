@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Swiper, SwiperSlide } from 'swiper/react'
+import { Navigation, Pagination, Autoplay } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/pagination'
@@ -11,6 +12,7 @@ import { FaGithub } from 'react-icons/fa'
 import { FiArrowUpRight, FiExternalLink } from 'react-icons/fi'
 import { gsap } from '@/lib/gsap'
 import profile from '@/lib/profile'
+import ProjectModal from '@/components/projects/ProjectModal'
 import styles from '@/styles/sections/ProjectsSection.module.css'
 
 const PROJECTS = profile.projects
@@ -20,6 +22,7 @@ export default function ProjectsSection() {
   const headerRef = useRef(null)
   const cardsRef = useRef([])
   const [ready, setReady] = useState(false)
+  const [activeProject, setActiveProject] = useState(null)
 
   function resetAnim() {
     gsap.killTweensOf(headerRef.current)
@@ -112,8 +115,8 @@ export default function ProjectsSection() {
             <span className={styles.countBadge}>{PROJECTS.length} Projects Shipped</span>
           </div>
           <p className={styles.subtitle}>
-            Production applications spanning AI marketplaces, conversational agents, multi-user
-            platforms, and healthcare SaaS — built end to end with modern full-stack tooling.
+            Production applications spanning AI platforms, CRM systems, multi-tenant SaaS,
+            and healthcare management — built end to end with modern full-stack tooling.
           </p>
         </div>
 
@@ -121,6 +124,7 @@ export default function ProjectsSection() {
         <div className={styles.carouselWrap}>
           {ready && (
             <Swiper
+              modules={[Navigation, Pagination, Autoplay]}
               slidesPerView={1}
               spaceBetween={16}
               loop
@@ -158,17 +162,14 @@ export default function ProjectsSection() {
                       />
                       <div className={styles.mediaOverlay} aria-hidden />
                       <span className={styles.typeTag}>{proj.type}</span>
-                      {proj.link && (
-                        <a
-                          href={proj.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.viewIcon}
-                          aria-label={`Open ${proj.title}`}
-                        >
-                          <FiExternalLink size={16} />
-                        </a>
-                      )}
+                      <button
+                        type="button"
+                        className={styles.viewIcon}
+                        onClick={() => setActiveProject(proj)}
+                        aria-label={`Open ${proj.title} showcase`}
+                      >
+                        <FiExternalLink size={16} />
+                      </button>
                     </div>
 
                     {/* Body */}
@@ -186,17 +187,14 @@ export default function ProjectsSection() {
 
                     {/* Actions */}
                     <div className={styles.cardFooter}>
-                      {proj.link && (
-                        <a
-                          href={proj.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.liveBtn}
-                        >
-                          <span>View Project</span>
-                          <FiArrowUpRight size={14} />
-                        </a>
-                      )}
+                      <button
+                        type="button"
+                        className={styles.liveBtn}
+                        onClick={() => setActiveProject(proj)}
+                      >
+                        <span>View Showcase</span>
+                        <FiArrowUpRight size={14} />
+                      </button>
                       {proj.github && (
                         <a
                           href={proj.github}
@@ -217,6 +215,11 @@ export default function ProjectsSection() {
         </div>
 
       </div>
+
+      <ProjectModal
+        project={activeProject}
+        onClose={() => setActiveProject(null)}
+      />
     </section>
   )
 }

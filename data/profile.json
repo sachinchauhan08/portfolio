@@ -21,7 +21,7 @@
   "bio": "I'm Sachin Chauhan, a developer with a background in computer applications and a passion for building reliable, user-focused web experiences. I work with modern JavaScript frameworks, reusable components, API integrations, and responsive interfaces. I enjoy solving practical problems, writing maintainable code, and continuously improving my development skills.",
   "stats": [
     { "value": "3", "label": "Years Experience" },
-    { "value": "4",  "label": "Projects Completed" },
+    { "value": "6",  "label": "Projects Completed" },
     { "value": "1",  "label": "Companies" }
   ],
   "skills": [
@@ -154,70 +154,155 @@
   "projects": [
     {
       "id": 1,
-      "title": "ArtGenio",
-      "subtitle": "AI Prompt Marketplace & Creator Platform",
-      "type": "SaaS Platform",
-      "link": "https://artgenio.com/",
+      "slug": "ai-voice-center",
+      "title": "AI Voice Center",
+      "subtitle": "AI voice Center for customer support",
+      "type": "AI Voice Platform",
+      "link": "",
       "github": "https://github.com/sachinchauhan08",
-      "image": "/assets/project-artgenio.png",
-      "tech": ["Next.js", "MongoDB", "NextAuth", "Google Gemini API", "Razorpay", "PayPal"],
-      "desc": "Full-scale AI marketplace and creator platform featuring a subscription-based Creator Hub with 6 AI generation tools, dual international & domestic payment integration, scalable MongoDB architecture, and a real-time admin analytics dashboard.",
+      "image": "https://d3940l4tk6h6e9.cloudfront.net/AI_center.webp",
+      "gallery": [
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/AI_center.webp", "caption": "AI Voice Center Dashboard" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/AI_center_1.webp", "caption": "Call Recordings & Conversation Analytics" }
+      ],
+      "tech": ["Python", "FastAPI", "PostgreSQL", "Stripe", "Razorpay"],
+      "desc": "A complete AI-powered call center platform that enables businesses to create, manage, and deploy intelligent voice agents with real-time call handling, recordings, detailed logs, and conversation analytics.",
       "features": [
-        "6 Specialized AI Generation Tools",
-        "Razorpay & PayPal Multi-Currency Checkout",
-        "Role-Based Creator & Admin Hub",
-        "Real-Time Usage & Revenue Analytics"
+        "Intelligent Voice Agent Creation & Deployment",
+        "Real-Time Call Handling & Routing",
+        "Call Recordings & Detailed Logs",
+        "Conversation Analytics & Payment Integration"
       ]
     },
     {
       "id": 2,
-      "title": "WhatsApp AI Chatbot",
-      "subtitle": "Conversational Agent & Message Router",
-      "type": "AI Platform",
-      "link": "https://github.com/sachinchauhan08",
+      "slug": "quickhub-ai-crm",
+      "title": "QuickHub AI (CRM)",
+      "subtitle": "All-in-one reputation and marketing platform powered by AI",
+      "type": "CRM SaaS",
+      "link": "",
       "github": "https://github.com/sachinchauhan08",
-      "image": "/assets/project-whatsapp.jpg",
-      "tech": ["Node.js", "React.js", "FastAPI", "Redis", "BullMQ", "WhatsApp API", "JWT"],
-      "desc": "Intelligent automated messaging system utilizing LLM agents with persona-matched tone simulation, asynchronous job queue processing via BullMQ & Redis, role-based access control, and high-throughput webhook event routing.",
+      "image": "https://d3940l4tk6h6e9.cloudfront.net/quickhub.crm.webp",
+      "gallery": [
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/quickhub.crm.webp", "caption": "QuickHub CRM Dashboard" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/quickhub.contacts.webp", "caption": "Contacts & Outreach Management" }
+      ],
+      "tech": [
+        "Vue.js",
+        "Node.js",
+        "PostgreSQL",
+        "OpenAI GPT-4",
+        "React.js",
+        "NestJS",
+        "WhatsApp API",
+        "Redis",
+        "TypeScript",
+        "REST APIs"
+      ],
+      "desc": "A unified AI-powered platform that centralises review management, campaign automation, social media scheduling, WhatsApp outreach, and AI-driven feedback analysis — all from one smart hub.",
       "features": [
-        "Persona-Matched Tone Simulation",
-        "BullMQ & Redis Async Job Queue",
-        "Webhook Event Routing Architecture",
-        "Real-Time Conversational Flow Analytics"
+        "Centralised Review Management",
+        "Campaign Automation & Social Media Scheduling",
+        "WhatsApp Outreach Integration",
+        "AI-Driven Feedback Analysis"
       ]
     },
     {
       "id": 3,
-      "title": "EasyFolio",
-      "subtitle": "Multi-User Portfolio Platform",
-      "type": "Web Application",
-      "link": "https://easyfolio.wuwb.in",
+      "slug": "vetwise",
+      "title": "VetWise",
+      "subtitle": "Smart veterinary practice management",
+      "type": "Healthcare SaaS",
+      "link": "",
       "github": "https://github.com/sachinchauhan08",
-      "image": "/assets/project-easyfolio.png",
-      "tech": ["Next.js", "TypeScript", "Drizzle ORM", "Turso (libSQL)", "NextAuth", "Cloudinary"],
-      "desc": "Full-stack multi-user portfolio platform enabling dynamic, database-driven developer portfolios with multiple curated themes, real-time visual editing, PDF CV parsing, and Cloudinary media optimization.",
+      "image": "https://d3940l4tk6h6e9.cloudfront.net/dashboard.webp",
+      "gallery": [
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/dashboard.webp", "caption": "Dashboard" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/practice.schedule.webp", "caption": "Practice Schedule" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/schedule.manager.webp", "caption": "Schedule Manager" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/book.appointment.webp", "caption": "Book Appointment" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/clients.webp", "caption": "Clients" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/medical.record.template.webp", "caption": "Medical Record Template" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/stripe.payment.webp", "caption": "Stripe Payment" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/services.webp", "caption": "Services" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/team.upcoming.consultation.webp", "caption": "Team Upcoming Consultation" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/account.settings.webp", "caption": "Account Settings" },
+        { "src": "https://d3940l4tk6h6e9.cloudfront.net/site.editor.webp", "caption": "Site Editor" }
+      ],
+      "tech": ["React.js", "NestJS", "Twilio", "Cron Jobs"],
+      "desc": "Comprehensive veterinary practice management system with appointment scheduling, medical records, billing, and client communication tools.",
       "features": [
-        "Dynamic Multi-Theme Engine",
-        "Edge-Ready libSQL Database Architecture",
-        "Intelligent PDF CV Parsing",
-        "Real-Time Profile Completion Tracking"
+        "Multi-Tenant Web Application Features",
+        "Twilio Calling Integration",
+        "Appointment Booking Workflows",
+        "Automated Cron Job Scheduling"
       ]
     },
     {
       "id": 4,
-      "title": "VetWise",
-      "subtitle": "Veterinary Clinic Management Portal",
-      "type": "Healthcare SaaS",
-      "link": "https://github.com/sachinchauhan08",
+      "slug": "hospital-management-system",
+      "title": "Hospital Management System",
+      "subtitle": "OPD, Ward & Booking Platform",
+      "type": "Healthcare Web App",
+      "link": "",
       "github": "https://github.com/sachinchauhan08",
-      "image": "/assets/project-vetwise.jpg",
-      "tech": ["React.js", "Next.js", "Node.js", "PostgreSQL", "REST APIs", "Tailwind CSS"],
-      "desc": "Healthcare management portal for veterinary clinics providing real-time appointment scheduling, patient diagnostic records, automated follow-up reminders, and an intuitive pet health tracking interface.",
+      "image": "/assets/project-hms.jpg",
+      "gallery": [
+        { "src": "/assets/project-hms.jpg", "caption": "OPD, Ward & Booking Workflows" }
+      ],
+      "tech": ["React.js", "NestJS", "Twilio", "Cron Jobs"],
+      "desc": "Developed a hospital management web application using React.js, implementing OPD management, ward management, and patient booking workflows with full backend integration.",
       "features": [
-        "Real-Time Appointment Scheduling Timeline",
-        "Patient Health & Diagnostic Records",
-        "Staff & Doctor Role-Based Workflows",
-        "Automated Follow-up Reminders"
+        "OPD & Ward Management Modules",
+        "Patient Booking Workflows",
+        "NestJS Backend & Twilio Integration",
+        "Scheduled Cron Tasks & Debugging"
+      ]
+    },
+    {
+      "id": 5,
+      "slug": "hws-health-wealth-safe",
+      "title": "HWS (Health Wealth Safe)",
+      "subtitle": "HealthTech Modules & Integrations",
+      "type": "HealthTech Platform",
+      "link": "",
+      "github": "https://github.com/sachinchauhan08",
+      "image": "/assets/project-hws.jpg",
+      "gallery": [
+        { "src": "/assets/project-hws.jpg", "caption": "Health Wealth Safe Telehealth & Analytics" }
+      ],
+      "tech": ["Angular 15", "Node.js", "Twilio", "Cron Jobs"],
+      "desc": "Implemented new features and maintained Angular 15 modules for the HWS platform, integrated third-party services including Twilio, and managed scheduled tasks using Cron Jobs.",
+      "features": [
+        "Angular 15 Modular Feature Development",
+        "Node.js & Third-Party Service Integrations",
+        "Twilio Communication Integration",
+        "Automated Cron Jobs & System Enhancements"
+      ]
+    },
+    {
+      "id": 6,
+      "slug": "golddesk",
+      "title": "GoldDesk",
+      "subtitle": "Jewellery ERP (Owner) · In Progress",
+      "type": "Enterprise ERP · In Progress",
+      "link": "https://gold-desk-one.vercel.app/login",
+      "github": "https://github.com/sachinchauhan08",
+      "image": "/assets/golddesk-dashboard.jpg",
+      "gallery": [
+        { "src": "/assets/golddesk-dashboard.jpg", "caption": "Jewellery ERP Dashboard" },
+        { "src": "/assets/golddesk-login.jpg", "caption": "Workspace Sign In" },
+        { "src": "/assets/golddesk-tenants.png", "caption": "Multi-Tenant Shops & Administration" },
+        { "src": "/assets/golddesk-metal-rates.jpg", "caption": "Live Bullion & Metal Rates (IBJA)" },
+        { "src": "/assets/golddesk-settings.png", "caption": "Platform Settings & Security" }
+      ],
+      "tech": ["Next.js", "React.js", "PostgreSQL", "Multi-Tenant RBAC", "Bullion API"],
+      "desc": "Multi-tenant Jewellery ERP platform featuring precision billing, live bullion & karat rates (24K, 22K, 18K, 14K, Silver, Platinum), multi-branch showroom & vault control, and shop-isolated role-based access.",
+      "features": [
+        "Live Bullion & Karat Rate Engine (IBJA API)",
+        "Multi-Tenant Shop & Branch Isolation",
+        "Granular Role-Based Staff Permissions",
+        "Platform Admin & Showroom Operations"
       ]
     }
   ],

@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { FiArrowLeft, FiClock, FiCalendar, FiTag, FiBookOpen } from 'react-icons/fi'
-import ThemeToggle from '@/components/ui/ThemeToggle'
+import { FiClock, FiCalendar, FiBookOpen } from 'react-icons/fi'
+import SiteHeader from '@/components/ui/SiteHeader'
+import SiteFooter from '@/components/ui/SiteFooter'
 import AdBanner from '@/components/ui/AdBanner'
 import profile from '@/lib/profile'
 import { SITE_URL } from '@/lib/siteConfig'
@@ -48,36 +49,48 @@ export default async function BlogPostPage({ params }) {
     notFound()
   }
 
-  const currentYear = new Date().getFullYear()
+  const relatedPosts = articles
+    .filter((item) => item.slug !== post.slug)
+    .slice(0, 3)
+
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: post.excerpt,
+    author: {
+      '@type': 'Person',
+      name: profile.name.full,
+      url: SITE_URL,
+    },
+    publisher: {
+      '@type': 'Person',
+      name: profile.name.full,
+      url: SITE_URL,
+    },
+    mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
+  }
 
   return (
     <div className={styles.container}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Link href="/" className={styles.brandLink}>
-            {profile.name.full}
-          </Link>
-          <div className={styles.headerActions}>
-            <ThemeToggle />
-            <Link href="/blog" className={styles.backBtn}>
-              <FiArrowLeft size={14} />
-              <span>All Articles</span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+
+      <SiteHeader backHref="/blog" backLabel="All Articles" />
 
       <main className={styles.articleShell}>
         <article>
           <header className={styles.articleHeader}>
             <div className={styles.articleMeta}>
-              <span className={styles.badge} style={{ marginBottom: 0 }}>
+              <span className={`${styles.badge} ${styles.articleBadge}`}>
                 <FiBookOpen size={12} /> {post.category}
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+              <span className={styles.articleMetaItem}>
                 <FiCalendar size={13} /> {post.date}
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+              <span className={styles.articleMetaItem}>
                 <FiClock size={13} /> {post.readTime}
               </span>
             </div>
@@ -92,10 +105,31 @@ export default async function BlogPostPage({ params }) {
                 <section>
                   <h2 className={styles.articleHeading}>{section.heading}</h2>
                   {section.paragraphs.map((para, pIdx) => (
-                    <p key={pIdx} style={{ marginTop: '0.75rem', marginBottom: '0.75rem' }}>
+                    <p key={pIdx} className={styles.articleParagraph}>
                       {para}
                     </p>
                   ))}
+
+                  {Array.isArray(section.bullets) && section.bullets.length > 0 && (
+                    <ul className={styles.bulletList}>
+                      {section.bullets.map((item, bIdx) => (
+                        <li key={bIdx} className={styles.bulletItem}>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {section.code?.snippet && (
+                    <div className={styles.codeBlock}>
+                      <div className={styles.codeHeader}>
+                        <span className={styles.codeLang}>{section.code.language || 'code'}</span>
+                      </div>
+                      <pre className={styles.codePre}>
+                        <code>{section.code.snippet}</code>
+                      </pre>
+                    </div>
+                  )}
                 </section>
                 {/* Mid-article Ad Unit after Section 2 */}
                 {idx === 1 && <AdBanner />}
@@ -115,21 +149,27 @@ export default async function BlogPostPage({ params }) {
               </div>
             </div>
           </div>
+
+          <section className={styles.relatedSection} aria-label="Related Articles">
+            <h2 className={styles.relatedTitle}>More Engineering Articles</h2>
+            <div className={styles.relatedGrid}>
+              {relatedPosts.map((related) => (
+                <Link
+                  key={related.slug}
+                  href={`/blog/${related.slug}`}
+                  className={styles.relatedCard}
+                >
+                  <span className={styles.relatedCategory}>{related.category}</span>
+                  <span className={styles.relatedCardTitle}>{related.title}</span>
+                  <span className={styles.relatedMeta}>{related.readTime} &bull; {related.date}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
         </article>
       </main>
 
-      <footer className={styles.footer}>
-        <div className={styles.footerInner}>
-          <span>&copy; {currentYear} {profile.name.full}. All rights reserved.</span>
-          <div className={styles.footerLinks}>
-            <Link href="/" className={styles.footerLink}>Home</Link>
-            <Link href="/blog" className={styles.footerLink}>Blog</Link>
-            <Link href="/privacy-policy" className={styles.footerLink}>Privacy Policy</Link>
-            <Link href="/terms" className={styles.footerLink}>Terms of Service</Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }
-

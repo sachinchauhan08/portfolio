@@ -13,20 +13,18 @@ export default function WhatsAppButton() {
 
   useEffect(() => {
     const main = document.querySelector('main[data-home-scroller]')
-    if (!main) {
-      setIntroVisible(false)
-      return
-    }
+    if (!main) return
 
     const updatePosition = () => {
       setIntroVisible(main.scrollTop < main.clientHeight / 2)
     }
 
-    updatePosition()
+    const rafId = requestAnimationFrame(updatePosition)
     main.addEventListener('scroll', updatePosition, { passive: true })
     window.addEventListener('resize', updatePosition)
 
     return () => {
+      cancelAnimationFrame(rafId)
       main.removeEventListener('scroll', updatePosition)
       window.removeEventListener('resize', updatePosition)
     }
