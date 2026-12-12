@@ -40,69 +40,182 @@
   ],
   "skillGroups": [
     {
-      "category": "Frontend",
+      "category": "AI & LLM Technologies",
       "skills": [
-        "Angular",
-        "Angular Material",
-        "React.js",
-        "Next.js",
-        "TypeScript",
-        "JavaScript",
-        "HTML5",
-        "CSS3",
-        "Tailwind CSS",
-        "Responsive UI"
+        "OpenAI",
+        "ChatGPT",
+        "Google Gemini",
+        "Claude",
+        "DeepSeek",
+        "Grok",
+        "Perplexity",
+        "Hugging Face",
+        "Ollama",
+        "LangChain",
+        "RAG",
+        "AI Agents"
       ]
     },
     {
-      "category": "Backend & APIs",
+      "category": "AI Development Tools",
       "skills": [
-        "Node.js",
-        "NestJS",
-        "RESTful APIs",
-        "API Integration",
-        "JWT Authentication",
-        "Role-Based Access Control (RBAC)"
-      ]
-    },
-    {
-      "category": "AI & Automation",
-      "skills": [
-        "Python",
-        "AI Automation",
-        "n8n (Basics)"
-      ]
-    },
-    {
-      "category": "Tools & Workflow",
-      "skills": [
-        "Git",
-        "GitLab",
-        "Azure",
-        "Postman",
-        "VS Code",
+        "Google AI Studio",
+        "Antigravity",
         "Cursor",
         "GitHub Copilot",
-        "ElevenLabs",
-        "Antigravity"
+        "Windsurf",
+        "Cline",
+        "Continue",
+        "v0",
+        "Bolt.new",
+        "Lovable"
       ]
     },
     {
-      "category": "Data & Infrastructure",
+      "category": "Cloud & Infrastructure",
       "skills": [
-        "MongoDB",
+        "AWS",
+        "Google Cloud Platform (GCP)",
+        "Microsoft Azure",
+        "Vercel",
+        "Netlify",
+        "Cloudflare",
+        "Firebase",
+        "Supabase",
+        "Docker"
+      ]
+    },
+    {
+      "category": "Full Stack Development",
+      "skills": [
+        "React.js",
+        "Next.js",
+        "Angular",
+        "React Native",
+        "JavaScript",
+        "TypeScript",
+        "Node.js",
+        "NestJS",
         "PostgreSQL",
-        "Redis",
-        "Drizzle ORM"
+        "Prisma",
+        "Tailwind CSS"
       ]
     },
     {
-      "category": "Payments & Integrations",
+      "category": "Developer Tools & Automation",
       "skills": [
-        "Stripe",
-        "Razorpay",
-        "PayPal",
-        "Twilio"
+        "Git",
+        "GitHub",
+        "VS Code",
+        "Postman",
+        "Figma",
+        "n8n",
+        "Make",
+        "CI/CD",
+        "Linux"
+      ]
+    }
+  ],
+  "skillShowcase": [
+    {
+      "id": "ai-llm",
+      "category": "AI & LLM Technologies",
+      "tagline": "Frontier models, agentic workflows & applied intelligence",
+      "isAI": true,
+      "handsOn": [
+        { "name": "OpenAI", "detail": "Integrated GPT-4 APIs for CRM automation & AI feedback analysis." },
+        { "name": "ChatGPT", "detail": "Daily workflow acceleration, prompt engineering & debugging." },
+        { "name": "Google Gemini", "detail": "Multimodal reasoning, prototyping & AI-assisted engineering." },
+        { "name": "Claude", "detail": "Complex architecture planning, refactoring & code review." },
+        { "name": "AI Agents", "detail": "Built intelligent voice & customer-support agent workflows." }
+      ],
+      "exploring": [
+        { "name": "DeepSeek", "detail": "Exploring open-weight reasoning models for cost-efficient inference." },
+        { "name": "Grok", "detail": "Evaluating real-time web context & reasoning capabilities." },
+        { "name": "Perplexity", "detail": "Researching citation-grounded search & answer synthesis." },
+        { "name": "Hugging Face", "detail": "Exploring open-source transformers, datasets & inference APIs." },
+        { "name": "Ollama", "detail": "Testing local LLM serving for private offline workflows." },
+        { "name": "LangChain", "detail": "Learning structured chains, tool calling & memory patterns." },
+        { "name": "RAG", "detail": "Exploring vector retrieval & grounded knowledge-base pipelines." }
+      ]
+    },
+    {
+      "id": "ai-dev-tools",
+      "category": "AI Development Tools",
+      "tagline": "Agentic IDEs, AI pair-programmers & rapid prototyping",
+      "isAI": true,
+      "handsOn": [
+        { "name": "Antigravity", "detail": "Agentic IDE workflows for end-to-end feature delivery." },
+        { "name": "Cursor", "detail": "AI-native coding, multi-file edits & rapid full-stack builds." },
+        { "name": "GitHub Copilot", "detail": "In-editor autocomplete, test generation & refactoring." }
+      ],
+      "exploring": [
+        { "name": "Google AI Studio", "detail": "Prototyping Gemini prompts, system instructions & schemas." },
+        { "name": "Windsurf", "detail": "Evaluating agentic codebase indexing & flow-based editing." },
+        { "name": "Cline", "detail": "Testing autonomous terminal & file-editing IDE workflows." },
+        { "name": "Continue", "detail": "Exploring open-source customizable IDE AI assistants." },
+        { "name": "v0", "detail": "Rapid React & Tailwind UI component generation." },
+        { "name": "Bolt.new", "detail": "Full-stack browser-based AI app prototyping." },
+        { "name": "Lovable", "detail": "Exploring prompt-to-product web app scaffolding." }
+      ]
+    },
+    {
+      "id": "cloud-infra",
+      "category": "Cloud & Infrastructure",
+      "tagline": "Edge deployments, cloud services & scalable hosting",
+      "isAI": false,
+      "handsOn": [
+        { "name": "AWS", "detail": "CloudFront CDN media delivery for production web apps." },
+        { "name": "Microsoft Azure", "detail": "Enterprise cloud workflows, repos & service integrations." },
+        { "name": "Vercel", "detail": "Zero-config Next.js deployments & preview environments." }
+      ],
+      "exploring": [
+        { "name": "Google Cloud Platform (GCP)", "detail": "Exploring Cloud Run, IAM & managed AI services." },
+        { "name": "Netlify", "detail": "Static & edge-function deployment workflows." },
+        { "name": "Cloudflare", "detail": "Workers, DNS edge routing & zero-trust caching." },
+        { "name": "Firebase", "detail": "Realtime sync, auth & serverless app backends." },
+        { "name": "Supabase", "detail": "Managed Postgres, auth & pgvector storage." },
+        { "name": "Docker", "detail": "Containerizing full-stack services for consistent deploys." }
+      ]
+    },
+    {
+      "id": "full-stack",
+      "category": "Full Stack Development",
+      "tagline": "Production web apps, multi-tenant APIs & relational data",
+      "isAI": false,
+      "handsOn": [
+        { "name": "React.js", "detail": "Built QuickHub AI, VetWise & Hospital Management UIs." },
+        { "name": "Next.js", "detail": "Architected GoldDesk ERP & this App Router portfolio." },
+        { "name": "Angular", "detail": "Maintained & scaled Health Wealth Safe (HWS) modules." },
+        { "name": "JavaScript", "detail": "Core async logic, DOM APIs & browser performance." },
+        { "name": "TypeScript", "detail": "End-to-end type safety across React & NestJS services." },
+        { "name": "Node.js", "detail": "REST APIs, cron jobs & third-party service integrations." },
+        { "name": "NestJS", "detail": "Modular multi-tenant backends with RBAC & Twilio." },
+        { "name": "PostgreSQL", "detail": "Relational data modeling for SaaS, CRM & ERP systems." },
+        { "name": "Tailwind CSS", "detail": "Responsive utility-first design systems & UI polish." }
+      ],
+      "exploring": [
+        { "name": "React Native", "detail": "Cross-platform mobile apps sharing React architecture." },
+        { "name": "Prisma", "detail": "Type-safe schema migrations & relational query builder." }
+      ]
+    },
+    {
+      "id": "dev-tools",
+      "category": "Developer Tools & Automation",
+      "tagline": "Version control, API workflows & process automation",
+      "isAI": false,
+      "handsOn": [
+        { "name": "Git", "detail": "Branching strategies, rebasing & clean release history." },
+        { "name": "GitHub", "detail": "Source hosting, PR reviews & project collaboration." },
+        { "name": "VS Code", "detail": "Primary IDE with custom debugging & lint setups." },
+        { "name": "Postman", "detail": "API endpoint testing, auth flows & payload debugging." },
+        { "name": "n8n", "detail": "Visual workflow automation & webhook integrations." }
+      ],
+      "exploring": [
+        { "name": "Figma", "detail": "Design tokens, component specs & UI prototyping." },
+        { "name": "Make", "detail": "No-code multi-app automation scenarios." },
+        { "name": "CI/CD", "detail": "Automated lint, build & deployment pipelines." },
+        { "name": "Linux", "detail": "Shell scripting, server administration & process tooling." }
       ]
     }
   ],
