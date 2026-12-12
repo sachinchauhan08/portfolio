@@ -3,6 +3,7 @@ import "./globals.css";
 import Cursor from "@/components/ui/Cursor";
 import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
+import ChatbotLoader from "@/components/ui/ChatbotLoader";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { SITE_URL } from '@/lib/siteConfig';
 import profile from '@/lib/profile';
@@ -170,6 +171,7 @@ export default function RootLayout({ children }) {
           <Cursor />
           <ScrollProgressBar />
           <WhatsAppButton />
+          <ChatbotLoader />
           {children}
           <Analytics />
         </ThemeProvider>

@@ -1,0 +1,342 @@
+/* SC AI — 3D Cartoon Mascot & 8 Expressive Animation States */
+
+.mascotRoot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.sizeLauncher {
+  width: 66px;
+  height: 74px;
+}
+
+.sizeStage {
+  width: 82px;
+  height: 92px;
+}
+
+.svgBody {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 18px rgba(59, 130, 246, 0.25));
+}
+
+.groundShadow {
+  position: absolute;
+  bottom: 2px;
+  width: 52%;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.32) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.scMonogram {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Articulation Pivots */
+.headGroup {
+  transform-origin: 70px 76px;
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.leftArm {
+  transform-origin: 34px 88px;
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rightArm {
+  transform-origin: 106px 88px;
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.eyeBlink {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: eyeBlinkAnim 4.5s ease-in-out infinite;
+}
+
+.antennaTip {
+  animation: antennaPulse 2.4s ease-in-out infinite;
+}
+
+/* ─── 1. ENTRANCE ───────────────────────────────────────────────────────── */
+.stateEntrance .svgBody {
+  animation: mascotJumpIn 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ─── 2. IDLE (Breathing, Blinking, Floating) ───────────────────────────── */
+.stateIdle .svgBody {
+  animation: mascotFloat 3.8s ease-in-out infinite;
+}
+
+.stateIdle .groundShadow {
+  animation: shadowFloat 3.8s ease-in-out infinite;
+}
+
+.stateIdle .leftArm {
+  animation: armSwayLeft 3.8s ease-in-out infinite;
+}
+
+.stateIdle .rightArm {
+  animation: armSwayRight 3.8s ease-in-out infinite;
+}
+
+/* ─── 3. WELCOME (Hand Wave) ───────────────────────────────────────────── */
+.stateWelcome .svgBody {
+  animation: mascotFloat 3.4s ease-in-out infinite;
+}
+
+.stateWelcome .rightArm {
+  animation: handWave 0.75s ease-in-out infinite;
+}
+
+.stateWelcome .headGroup {
+  transform: rotate(4deg);
+}
+
+/* ─── 4. LISTENING (Attentive Gaze) ─────────────────────────────────────── */
+.stateListening .svgBody {
+  animation: mascotFloat 3.2s ease-in-out infinite;
+}
+
+.stateListening .headGroup {
+  transform: translateY(1px) scale(1.03);
+}
+
+.stateListening .antennaTip {
+  animation: antennaPulseFast 0.9s ease-in-out infinite;
+}
+
+/* ─── 5. THINKING (Head Tilt + Neural Sparks) ───────────────────────────── */
+.stateThinking .svgBody {
+  animation: mascotFloat 3s ease-in-out infinite;
+}
+
+.stateThinking .headGroup {
+  transform: rotate(-10deg) translateY(-1px);
+}
+
+.stateThinking .leftArm {
+  transform: rotate(14deg);
+}
+
+.thinkDot1 {
+  animation: thinkPop 1.1s ease-in-out infinite 0s;
+}
+
+.thinkDot2 {
+  animation: thinkPop 1.1s ease-in-out infinite 0.2s;
+}
+
+.thinkDot3 {
+  animation: thinkPop 1.1s ease-in-out infinite 0.4s;
+}
+
+/* ─── 6. SPEAKING (Animated Mouth + Body Bounce) ────────────────────────── */
+.stateSpeaking .svgBody {
+  animation: speakingBounce 0.65s ease-in-out infinite;
+}
+
+.stateSpeaking .leftArm {
+  animation: armTalkLeft 0.65s ease-in-out infinite;
+}
+
+.stateSpeaking .rightArm {
+  animation: armTalkRight 0.65s ease-in-out infinite;
+}
+
+.speakingMouth {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: mouthTalk 0.28s ease-in-out infinite alternate;
+}
+
+/* ─── 7. HAPPY (Smile & Celebrate Hop) ──────────────────────────────────── */
+.stateHappy .svgBody {
+  animation: happyCelebrate 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.stateHappy .leftArm {
+  transform: rotate(135deg);
+}
+
+.stateHappy .rightArm {
+  transform: rotate(-135deg);
+}
+
+/* ─── 8. GOODBYE (Wave Before Closing) ─────────────────────────────────── */
+.stateGoodbye .rightArm {
+  animation: handWave 0.55s ease-in-out infinite;
+}
+
+.stateGoodbye .headGroup {
+  transform: rotate(5deg);
+}
+
+/* ─── Keyframes ─────────────────────────────────────────────────────────── */
+@keyframes mascotJumpIn {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.72);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mascotFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes shadowFloat {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scaleX(0.84);
+    opacity: 0.42;
+  }
+}
+
+@keyframes eyeBlinkAnim {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes armSwayLeft {
+  0%, 100% {
+    transform: rotate(3deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes armSwayRight {
+  0%, 100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes handWave {
+  0%, 100% {
+    transform: rotate(-125deg);
+  }
+  50% {
+    transform: rotate(-152deg);
+  }
+}
+
+@keyframes antennaPulse {
+  0%, 100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes antennaPulseFast {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes thinkPop {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes speakingBounce {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes armTalkLeft {
+  0%, 100% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes armTalkRight {
+  0%, 100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes mouthTalk {
+  from {
+    transform: scaleY(0.45) scaleX(0.9);
+  }
+  to {
+    transform: scaleY(1.25) scaleX(1.05);
+  }
+}
+
+@keyframes happyCelebrate {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-7px) scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svgBody,
+  .groundShadow,
+  .leftArm,
+  .rightArm,
+  .eyeBlink,
+  .antennaTip,
+  .speakingMouth,
+  .thinkDot1,
+  .thinkDot2,
+  .thinkDot3 {
+    animation: none;
+  }
+}
