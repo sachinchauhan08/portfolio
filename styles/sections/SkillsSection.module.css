@@ -378,7 +378,7 @@
   gap: 0.95rem;
   padding: clamp(1.05rem, 1.55vw, 1.4rem);
   border-radius: 1.1rem;
-  background: var(--surface-card);
+  background: rgba(13, 17, 26, 0.84);
   border: 1px solid var(--border-glass-light);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -578,13 +578,13 @@
 }
 
 .skillHandsOn {
-  background: var(--surface-glass);
-  border: 1px solid var(--border-glass-light);
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .skillExploring {
-  background: transparent;
-  border: 1px dashed var(--border-glass);
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px dashed rgba(255, 255, 255, 0.18);
   color: var(--text-secondary);
 }
 
@@ -627,8 +627,8 @@
   gap: 0.9rem;
   padding: 0.78rem 0.95rem;
   border-radius: 0.85rem;
-  background: var(--surface-glass);
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border-glass));
+  background: rgba(7, 9, 14, 0.55);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border-glass));
 }
 
 .inspectorLeft {
@@ -881,6 +881,10 @@
   background-image:
     linear-gradient(rgba(15, 23, 42, 0.026) 1px, transparent 1px),
     linear-gradient(90deg, rgba(15, 23, 42, 0.026) 1px, transparent 1px);
+}
+
+:global([data-theme="light"]) .stageCard {
+  background: var(--surface-card);
 }
 
 :global([data-theme="light"]) .skillHandsOn {

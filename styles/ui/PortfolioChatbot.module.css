@@ -348,8 +348,8 @@
 }
 
 .bubbleBot {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-glass);
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-bottom-left-radius: 0.28rem;
   color: var(--text-primary);
 }
@@ -572,8 +572,8 @@
   min-width: 0;
   padding: 0.54rem 0.78rem;
   border-radius: 0.72rem;
-  border: 1px solid var(--border-glass);
-  background: var(--surface-glass);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.055);
   color: var(--text-primary);
   font-size: 0.8rem;
   outline: none;
@@ -675,6 +675,11 @@
   box-shadow:
     0 24px 54px -16px rgba(15, 23, 42, 0.2),
     0 0 28px -12px rgba(37, 99, 235, 0.16);
+}
+
+:global([data-theme="light"]) .input {
+  background: var(--surface-glass);
+  border-color: var(--border-glass);
 }
 
 :global([data-theme="light"]) .bubbleBot {
