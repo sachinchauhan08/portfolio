@@ -9,36 +9,48 @@ export default function Cursor() {
   const rafRef    = useRef(null);
 
   useEffect(() => {
-    if (window.matchMedia('(hover: none)').matches) {
-      if (cursorRef.current) cursorRef.current.style.display = 'none';
+    if (window.matchMedia("(hover: none)").matches) {
+      if (cursorRef.current) cursorRef.current.style.display = "none";
       return;
     }
 
-    const onMove = (e) => {
-      mouse.current.x = e.clientX;
-      mouse.current.y = e.clientY;
-    };
-
-    const lerp = (a, b, t) => a + (b - a) * t;
-
     const tick = () => {
-      pos.current.x = lerp(pos.current.x, mouse.current.x, 0.12);
-      pos.current.y = lerp(pos.current.y, mouse.current.y, 0.12);
+      const dx = mouse.current.x - pos.current.x;
+      const dy = mouse.current.y - pos.current.y;
+
+      if (Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15) {
+        pos.current.x = mouse.current.x;
+        pos.current.y = mouse.current.y;
+        if (cursorRef.current) {
+          cursorRef.current.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`;
+        }
+        rafRef.current = null;
+        return;
+      }
+
+      pos.current.x += dx * 0.16;
+      pos.current.y += dy * 0.16;
 
       if (cursorRef.current) {
-        cursorRef.current.style.transform =
-          `translate(${pos.current.x}px, ${pos.current.y}px)`;
+        cursorRef.current.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`;
       }
 
       rafRef.current = requestAnimationFrame(tick);
     };
 
-    window.addEventListener("mousemove", onMove);
-    rafRef.current = requestAnimationFrame(tick);
+    const onMove = (e) => {
+      mouse.current.x = e.clientX;
+      mouse.current.y = e.clientY;
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    window.addEventListener("mousemove", onMove, { passive: true });
 
     return () => {
       window.removeEventListener("mousemove", onMove);
-      cancelAnimationFrame(rafRef.current);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
@@ -48,7 +60,7 @@ export default function Cursor() {
       className="fixed top-0 left-0 w-3 h-3 rounded-full pointer-events-none z-9999 -translate-x-1/2 -translate-y-1/2 will-change-transform"
       style={{
         background: "var(--accent)",
-        boxShadow: "0 0 16px var(--accent)",
+        boxShadow: "0 0 12px var(--accent)",
       }}
     />
   );

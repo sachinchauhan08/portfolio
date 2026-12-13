@@ -8,6 +8,7 @@
   z-index: 4;
   background: var(--bg-obsidian);
   overflow: hidden;
+  contain: layout paint;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -146,8 +147,6 @@
   border-radius: 999px;
   background: var(--surface-card);
   border: 1px solid var(--border-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--card-shadow);
 }
 
@@ -224,8 +223,6 @@
   border-radius: 0.9rem;
   background: var(--surface-card);
   border: 1px solid var(--border-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   cursor: pointer;
   transition:
     transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -378,10 +375,8 @@
   gap: 0.95rem;
   padding: clamp(1.05rem, 1.55vw, 1.4rem);
   border-radius: 1.1rem;
-  background: rgba(13, 17, 26, 0.84);
+  background: rgba(13, 17, 26, 0.92);
   border: 1px solid var(--border-glass-light);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   box-shadow: var(--card-shadow);
   overflow: hidden;
 }

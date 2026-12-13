@@ -8,6 +8,7 @@
   height: 100vh;
   height: 100svh;
   overflow: hidden;
+  contain: layout paint;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -39,18 +40,21 @@
 .ring1 {
   width: clamp(320px, 34vw, 460px);
   height: clamp(320px, 34vw, 460px);
+  will-change: transform;
   animation: orbitSpinCW 36s linear infinite;
 }
 
 .ring2 {
   width: clamp(500px, 54vw, 740px);
   height: clamp(500px, 54vw, 740px);
+  will-change: transform;
   animation: orbitSpinCW 50s linear infinite;
 }
 
 .ring3 {
   width: clamp(720px, 78vw, 1080px);
   height: clamp(720px, 78vw, 1080px);
+  will-change: transform;
   animation: orbitSpinCW 66s linear infinite;
 }
 
@@ -106,8 +110,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  will-change: transform;
 }
 
 .nodeCounter1 {
@@ -433,11 +436,10 @@
 
 .portraitGlow {
   position: absolute;
-  inset: -12%;
+  inset: -16%;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
-  filter: blur(18px);
-  opacity: 0.6;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 68%);
+  opacity: 0.45;
   pointer-events: none;
 }
 
@@ -585,8 +587,6 @@
   width: 100%;
   border-top: 1px solid var(--border-glass);
   background: var(--surface-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   overflow: hidden;
   padding: 0.62rem 0;
 }
@@ -596,6 +596,7 @@
   align-items: center;
   gap: 2.2rem;
   width: max-content;
+  will-change: transform;
   animation: techMarquee 30s linear infinite;
 }
 
