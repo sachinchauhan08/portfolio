@@ -192,13 +192,47 @@ const FALLBACK_ICON_MAP = {
   'CI/CD': FiGitMerge,
 }
 
+const BRAND_COLORS = {
+  OpenAI: '#10A37F',
+  ChatGPT: '#10A37F',
+  'Google Gemini': '#4285F4',
+  Claude: '#D97757',
+  Perplexity: '#20B2AA',
+  'Hugging Face': '#FFD21E',
+  LangChain: '#1C3C3C',
+  'Google AI Studio': '#4285F4',
+  AWS: '#FF9900',
+  'Google Cloud Platform (GCP)': '#4285F4',
+  'Microsoft Azure': '#0078D4',
+  Cloudflare: '#F38020',
+  Firebase: '#FFCA28',
+  Supabase: '#3ECF8E',
+  Docker: '#2496ED',
+  'React.js': '#61DAFB',
+  'React Native': '#61DAFB',
+  Angular: '#DD0031',
+  JavaScript: '#F7DF1E',
+  TypeScript: '#3178C6',
+  'Node.js': '#339933',
+  NestJS: '#E0234E',
+  PostgreSQL: '#4169E1',
+  Prisma: '#5A67D8',
+  'Tailwind CSS': '#06B6D4',
+  Git: '#F05032',
+  'VS Code': '#007ACC',
+  Postman: '#FF6C37',
+  Figma: '#F24E1E',
+}
+
 /**
  * Renders the brand icon for a technology name, falling back to a clean custom SVG or Feather glyph.
  */
-export default function SkillBrandIcon({ name, size = 14, className }) {
+export default function SkillBrandIcon({ name, size = 14, className, colored = false }) {
+  const brandColor = colored ? BRAND_COLORS[name] : undefined
+
   const ReactIcon = REACT_ICON_MAP[name]
   if (ReactIcon) {
-    return <ReactIcon size={size} className={className} aria-hidden="true" />
+    return <ReactIcon size={size} color={brandColor} className={className} aria-hidden="true" />
   }
 
   const customSvg = CustomBrandSvg({ name, size })
@@ -207,5 +241,5 @@ export default function SkillBrandIcon({ name, size = 14, className }) {
   }
 
   const FallbackIcon = FALLBACK_ICON_MAP[name] || FiActivity || FiBox
-  return <FallbackIcon size={size} className={className} aria-hidden="true" />
+  return <FallbackIcon size={size} color={brandColor} className={className} aria-hidden="true" />
 }

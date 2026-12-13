@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import Cursor from "@/components/ui/Cursor";
 import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
@@ -139,11 +140,9 @@ export default function RootLayout({ children }) {
         <meta property="og:url" content={SITE_URL} />
         <link rel="image_src" href={ogImageUrl} />
         <meta name="theme-color" content="#07090e" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('theme')||'light';var r=s;if(s==='system'){r=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',r);document.documentElement.classList.add(r);}catch(e){}})();`,
-          }}
-        />
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`(function(){try{var s=localStorage.getItem('theme')||'light';var r=s;if(s==='system'){r=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',r);document.documentElement.classList.add(r);}catch(e){}})();`}
+        </Script>
         {/* Google AdSense Account Verification Meta */}
         <meta
           name="google-adsense-account"
@@ -151,22 +150,19 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} min-h-full antialiased`}>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'Person',
-              name: profile.name.full,
-              url: SITE_URL,
-              email: profile.email,
-              jobTitle: profile.roles.short,
-              image: ogImageUrl,
-              sameAs: profile.socials.map((social) => social.href),
-              ...(profile.phone ? { telephone: profile.phone } : {}),
-            }),
-          }}
-        />
+        <Script id="person-jsonld" type="application/ld+json" strategy="afterInteractive">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Person',
+            name: profile.name.full,
+            url: SITE_URL,
+            email: profile.email,
+            jobTitle: profile.roles.short,
+            image: ogImageUrl,
+            sameAs: profile.socials.map((social) => social.href),
+            ...(profile.phone ? { telephone: profile.phone } : {}),
+          })}
+        </Script>
         <ThemeProvider>
           <Cursor />
           <ScrollProgressBar />
