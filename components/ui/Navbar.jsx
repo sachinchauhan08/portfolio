@@ -1,17 +1,15 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { gsap } from '@/lib/gsap'
-import { FiMenu, FiX } from 'react-icons/fi'
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa'
+import { FiArrowRight, FiArrowUpRight, FiMail, FiX } from 'react-icons/fi'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import profile from '@/lib/profile'
 import styles from '@/styles/ui/Navbar.module.css'
 
-// Section order matches the DOM in app/page.js:
-// 0=VideoIntro(intro) 1=Hero(hero) 2=About(about) 3=Skills(skills)
-// 4=Projects(projects) 5=WorkExperience(experience) 6=Contact(contact)
-// The nav intentionally skips the intro slide, so Home points at the hero (1).
 const NAV_ITEMS = [
   { label: 'Home', targetId: 'hero', idx: 1 },
   { label: 'About', targetId: 'about', idx: 2 },
@@ -21,13 +19,9 @@ const NAV_ITEMS = [
   { label: 'Contact', targetId: 'contact', idx: 6 },
 ]
 
-// Maps a raw section index (including the intro video at 0) to a nav label.
-const SECTION_LABELS = [
-  'Intro',
-  ...NAV_ITEMS.map((item) => item.label),
-]
-
-const LOCATION_LABEL = profile.location.based
+const SECTION_LABELS = ['Intro', ...NAV_ITEMS.map((item) => item.label)]
+const PILL_LABELS = [profile.name.full, profile.roles.short, 'AI Builder']
+const SOCIAL_ICONS = { GitHub: FaGithub, LinkedIn: FaLinkedinIn }
 
 function getIST() {
   return new Date()
@@ -35,7 +29,6 @@ function getIST() {
       timeZone: 'Asia/Kolkata',
       hour: '2-digit',
       minute: '2-digit',
-      second: '2-digit',
       hour12: true,
     })
     .toUpperCase()
@@ -50,30 +43,28 @@ export default function Navbar() {
   const [time, setTime] = useState('')
   const [activeSection, setActiveSection] = useState('Intro')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [labelIdx, setLabelIdx] = useState(0)
 
   const headerRef = useRef(null)
-  const navRef = useRef(null)
-  const indicatorRef = useRef(null)
-  const linkRefs = useRef({})
 
-  const activeNavIndex = NAV_ITEMS.findIndex((item) => item.label === activeSection)
-  const activeNavItem = NAV_ITEMS[activeNavIndex] ?? NAV_ITEMS[0]
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    const id = setInterval(() => {
+      setLabelIdx((prev) => (prev + 1) % PILL_LABELS.length)
+    }, 2600)
+    return () => clearInterval(id)
+  }, [])
 
-  // Live IST clock
   useEffect(() => {
     const t = setTimeout(() => setTime(getIST()), 0)
-    const id = setInterval(() => setTime(getIST()), 1000)
+    const id = setInterval(() => setTime(getIST()), 60_000)
     return () => {
       clearTimeout(t)
       clearInterval(id)
     }
   }, [])
 
-  // Active section tracking based on the real rendered section positions.
-  // Sections are NOT uniformly one viewport tall on mobile (they become
-  // `height: auto; min-height: 100svh`), so mapping scrollTop → index with
-  // `window.innerHeight` misreported the active item. Instead we measure each
-  // section's offset and pick the one nearest the current scroll position.
+  // Track active section from main scroller
   useEffect(() => {
     const scroller = document.querySelector('main')
     if (!scroller) return
@@ -145,67 +136,25 @@ export default function Navbar() {
     }
   }, [])
 
-  // Move the sliding active indicator beneath the active link
-  const positionIndicator = useCallback(() => {
-    const indicator = indicatorRef.current
-    if (!indicator) return
-
-    const target = linkRefs.current[activeSection]
-    const reduce = prefersReducedMotion()
-
-    if (!target || activeSection === 'Intro' || menuOpen) {
-      gsap.to(indicator, { opacity: 0, duration: reduce ? 0 : 0.25, ease: 'power2.out' })
-      return
-    }
-
-    gsap.to(indicator, {
-      x: target.offsetLeft,
-      width: target.offsetWidth,
-      opacity: 1,
-      duration: reduce ? 0 : 0.45,
-      ease: 'power3.out',
-    })
-  }, [activeSection, menuOpen])
-
-  useEffect(() => {
-    positionIndicator()
-  }, [positionIndicator])
-
-  // Reposition on resize so the indicator stays aligned
-  useEffect(() => {
-    const onResize = () => positionIndicator()
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [positionIndicator])
-
-  // Entrance animation (clears inline styles so the CSS hidden state can win)
+  // Entrance animation
   useEffect(() => {
     if (!headerRef.current || prefersReducedMotion()) return
     const tween = gsap.fromTo(
       headerRef.current,
-      { y: -26, opacity: 0 },
+      { y: -22, opacity: 0 },
       {
         y: 0,
         opacity: 1,
-        duration: 0.75,
+        duration: 0.65,
         ease: 'power3.out',
-        delay: 0.15,
+        delay: 0.12,
         onComplete: () => gsap.set(headerRef.current, { clearProps: 'transform,opacity' }),
       }
     )
     return () => tween.kill()
   }, [])
 
-  // Auto-close the mobile menu when switching to desktop width
-  useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth > 767) setMenuOpen(false)
-    }
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
-
-  // Escape always closes the mobile menu
+  // Close drawer on Escape
   useEffect(() => {
     if (!menuOpen) return
     const onKey = (e) => {
@@ -215,111 +164,203 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
-  function navigateTo(item) {
+  function navigateTo(idx) {
     setMenuOpen(false)
-
-    // Canonical GSAP snap navigation handled in page.js. page.js measures the
-    // real section offsets, so no native scroll here (a competing scrollTo
-    // fought the GSAP tween and mis-targeted sections on mobile).
-    window.dispatchEvent(
-      new CustomEvent('portfolio-navigate', { detail: { idx: item.idx } })
-    )
+    window.dispatchEvent(new CustomEvent('portfolio-navigate', { detail: { idx } }))
   }
 
   return (
-    <header
-      ref={headerRef}
-      className={styles.header}
-    >
-      {/* ── Menu list (desktop) ────────────────────────────── */}
-      <nav ref={navRef} className={styles.navLinks} aria-label="Main Navigation">
-        <span
-          ref={indicatorRef}
-          className={styles.activeIndicator}
+    <>
+      {/* Backdrop when Bento menu is open */}
+      {menuOpen && (
+        <div
+          className={styles.backdrop}
+          onClick={() => setMenuOpen(false)}
           aria-hidden="true"
         />
-        {NAV_ITEMS.map((item) => {
-          const isActive = activeSection === item.label
-          return (
-            <button
-              key={item.label}
-              type="button"
-              ref={(el) => { linkRefs.current[item.label] = el }}
-              className={`${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}
-              onClick={() => navigateTo(item)}
-              aria-current={isActive ? 'page' : undefined}
-            >
-              {item.label}
-            </button>
-          )
-        })}
-      </nav>
+      )}
 
-      <div className={styles.mobileStatus} aria-hidden="true">
-        <span className={styles.mobileStatusEyebrow}>Now exploring</span>
-        <span className={styles.mobileStatusCurrent}>
-          <span className={styles.mobileStatusTitle}>{activeNavItem.label}</span>
-          <span className={styles.mobileStatusCount}>
-            {String(activeNavIndex + 1).padStart(2, '0')} / {String(NAV_ITEMS.length).padStart(2, '0')}
-          </span>
-        </span>
-      </div>
-
-      {/* ── India time + theme toggle + mobile trigger ─────── */}
-      <div className={styles.actions}>
-        <Link href="/blog" className={styles.blogBtn} aria-label="Read articles and technical blog">
-          Articles
-        </Link>
-
-        <span className={styles.time} aria-label={`${LOCATION_LABEL} time`}>
-          {LOCATION_LABEL} · {time}
-        </span>
-
-        <ThemeToggle />
-
+      {/* Compact Centered Pill Navbar */}
+      <header ref={headerRef} className={styles.header}>
         <button
           type="button"
-          className={styles.menuToggle}
-          onClick={() => setMenuOpen((open) => !open)}
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-nav-menu"
+          className={styles.brandTrigger}
+          onClick={() => navigateTo(1)}
+          aria-label="Go to top"
         >
-          {menuOpen ? <FiX size={18} /> : <FiMenu size={18} />}
+          <span className={styles.avatarWrap}>
+            <Image
+              src="/assets/myselfimage.jpeg"
+              alt={profile.name.full}
+              fill
+              sizes="30px"
+              className={styles.avatarImg}
+            />
+          </span>
+          <span key={labelIdx} className={styles.brandRole}>
+            {PILL_LABELS[labelIdx]}
+          </span>
         </button>
-      </div>
 
-      {/* ── Mobile dropdown menu ───────────────────────────── */}
-      <nav
-        id="mobile-nav-menu"
-        className={`${styles.mobileMenu} ${menuOpen ? styles.mobileMenuOpen : ''}`}
-        aria-label="Mobile Navigation"
+        <div className={styles.pillActions}>
+          <button
+            type="button"
+            className={styles.ctaPill}
+            onClick={() => navigateTo(6)}
+          >
+            Let&apos;s Connect
+          </button>
+
+          <ThemeToggle />
+
+          <button
+            type="button"
+            className={styles.menuBtn}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? 'Close menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? (
+              <FiX size={15} aria-hidden="true" />
+            ) : (
+              <span className={styles.twoLines} aria-hidden="true">
+                <span />
+                <span />
+              </span>
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Expandable Bento Navigation Drawer */}
+      <div
+        className={`${styles.bentoDrawer} ${menuOpen ? styles.bentoDrawerOpen : ''}`}
+        role="dialog"
+        aria-label="Portfolio navigation menu"
+        aria-hidden={!menuOpen}
       >
-        {NAV_ITEMS.map((item) => {
-          const isActive = activeSection === item.label
-          return (
-            <button
-              key={item.label}
-              type="button"
-              className={`${styles.mobileLink} ${isActive ? styles.mobileLinkActive : ''}`}
-              onClick={() => navigateTo(item)}
-              aria-current={isActive ? 'page' : undefined}
+        {/* Drawer Header */}
+        <div className={styles.drawerHead}>
+          <div className={styles.drawerIdentity}>
+            <span className={styles.drawerAvatar}>
+              <Image
+                src="/assets/myselfimage.jpeg"
+                alt={profile.name.full}
+                fill
+                sizes="34px"
+                className={styles.avatarImg}
+              />
+            </span>
+            <div className={styles.drawerIdentityText}>
+              <span className={styles.drawerName}>{profile.name.full}</span>
+              <span className={styles.drawerRole}>{profile.roles.short}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className={styles.drawerCloseBtn}
+            onClick={() => setMenuOpen(false)}
+            aria-label="Close navigation menu"
+          >
+            <FiX size={15} aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* 2x3 Navigation Bento Grid */}
+        <nav className={styles.bentoGrid} aria-label="Main sections">
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.label
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => navigateTo(item.idx)}
+                className={`${styles.bentoItem} ${isActive ? styles.bentoItemActive : ''}`}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <span className={styles.bentoItemLabel}>{item.label}</span>
+                <FiArrowRight size={14} className={styles.bentoArrow} aria-hidden="true" />
+              </button>
+            )
+          })}
+        </nav>
+
+        {/* Availability + Quick Links Strip */}
+        <div className={styles.featureStrip}>
+          <div className={styles.availWrap}>
+            <span className={styles.availDot} aria-hidden="true" />
+            <span>{profile.availabilityLabel}</span>
+          </div>
+
+          <div className={styles.quickLinks}>
+            <Link
+              href="/blog"
+              onClick={() => setMenuOpen(false)}
+              className={styles.quickBadgeTeal}
             >
-              {item.label}
-            </button>
-          )
-        })}
-        <Link
-          href="/blog"
-          className={styles.mobileLink}
-          onClick={() => setMenuOpen(false)}
-        >
-          Articles & Blog
-        </Link>
-        <span className={styles.mobileTime} aria-label={`${LOCATION_LABEL} time`}>
-          {LOCATION_LABEL} · {time}
-        </span>
-      </nav>
-    </header>
+              Articles
+            </Link>
+            <a
+              href="/assets/sachin-chauhan-resume.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className={styles.quickBadgeOutline}
+            >
+              <span>Resume</span>
+              <FiArrowUpRight size={12} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        {/* Drawer Footer */}
+        <div className={styles.drawerFoot}>
+          <div className={styles.socialRow}>
+            {profile.socials.map((s) => {
+              const Icon = SOCIAL_ICONS[s.label]
+              if (!Icon) return null
+              return (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.socialIconBtn}
+                  aria-label={s.label}
+                  title={s.label}
+                >
+                  <Icon size={15} aria-hidden="true" />
+                </a>
+              )
+            })}
+            <a
+              href={`mailto:${profile.email}`}
+              className={styles.socialIconBtn}
+              aria-label="Email Sachin"
+              title={profile.email}
+            >
+              <FiMail size={15} aria-hidden="true" />
+            </a>
+            {time && (
+              <span className={styles.clockText}>
+                {profile.location.based} · {time}
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className={styles.drawerCtaBtn}
+            onClick={() => navigateTo(6)}
+          >
+            <span>Let&apos;s Connect</span>
+            <span className={styles.drawerCtaCircle} aria-hidden="true">
+              <FiArrowRight size={13} />
+            </span>
+          </button>
+        </div>
+      </div>
+    </>
   )
 }
