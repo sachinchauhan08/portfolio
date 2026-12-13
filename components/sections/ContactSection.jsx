@@ -1,286 +1,401 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { gsap } from '@/lib/gsap'
 import {
-    FiMail,
-    FiPhone,
-    FiGithub,
-    FiLinkedin,
-    FiCopy,
-    FiCheck,
-    FiArrowUpRight,
-    FiMapPin,
-    FiGlobe,
-    FiBriefcase,
-    FiActivity,
+  FiArrowRight,
+  FiArrowUp,
+  FiCheck,
+  FiCopy,
+  FiGithub,
+  FiLinkedin,
+  FiMail,
+  FiPhone,
 } from 'react-icons/fi'
 import { FaWhatsapp } from 'react-icons/fa'
-
 import profile from '@/lib/profile'
-import content from '@/data/content.json'
+import SkillBrandIcon from '@/components/ui/SkillBrandIcon'
 import styles from '@/styles/sections/ContactSection.module.css'
 
-const CONTACT = content.contact
-const SOCIAL_ICONS = { GitHub: FiGithub, LinkedIn: FiLinkedin }
+const PAGE_NAV = [
+  { label: 'Home', idx: 1 },
+  { label: 'About', idx: 2 },
+  { label: 'Skills', idx: 3 },
+  { label: 'Projects', idx: 4 },
+  { label: 'Experience', idx: 5 },
+]
+
+const FEATURED_WORK = [
+  { title: 'GoldDesk', meta: 'Enterprise ERP · Next.js', icon: 'Next.js' },
+  { title: 'AI Voice Center', meta: 'AI Voice · Python & FastAPI', icon: 'OpenAI' },
+  { title: 'QuickHub AI', meta: 'CRM SaaS · React & NestJS', icon: 'React.js' },
+]
 
 export default function ContactSection() {
-    const sectionRef = useRef(null)
-    const headerRef = useRef(null)
-    const panelRef = useRef(null)
-    const stripRef = useRef(null)
-    const tlRef = useRef(null)
-    const copyTimer = useRef(null)
-    const [copied, setCopied] = useState(false)
+  const sectionRef = useRef(null)
+  const topRef = useRef(null)
+  const dirRef = useRef(null)
+  const brandRef = useRef(null)
+  const copyTimer = useRef(null)
+  const [copied, setCopied] = useState(false)
+  const [showLastName, setShowLastName] = useState(false)
 
-    // ── Copy email to clipboard (with legacy fallback) ──────────────
-    async function handleCopy() {
-        try {
-            await navigator.clipboard.writeText(profile.email)
-        } catch {
-            const el = document.createElement('textarea')
-            el.value = profile.email
-            el.setAttribute('readonly', '')
-            el.style.position = 'absolute'
-            el.style.left = '-9999px'
-            document.body.appendChild(el)
-            el.select()
-            document.execCommand('copy')
-            document.body.removeChild(el)
-        }
-        setCopied(true)
-        clearTimeout(copyTimer.current)
-        copyTimer.current = setTimeout(() => setCopied(false), 2200)
+  const whatsappNumber = profile.phone.replace(/\D/g, '')
+  const whatsappHref = whatsappNumber
+    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+      `Hi ${profile.name.first}, I visited your portfolio and would like to connect.`
+    )}`
+    : ''
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+    } catch {
+      const el = document.createElement('textarea')
+      el.value = profile.email
+      el.setAttribute('readonly', '')
+      el.className = styles.srCopyHelper
+      document.body.appendChild(el)
+      el.select()
+      document.execCommand('copy')
+      document.body.removeChild(el)
+    }
+    setCopied(true)
+    clearTimeout(copyTimer.current)
+    copyTimer.current = setTimeout(() => setCopied(false), 2200)
+  }
+
+  useEffect(() => () => clearTimeout(copyTimer.current), [])
+
+  // Cross-slide "sachin" <-> "chauhan" every 3 seconds
+  useEffect(() => {
+    const id = setInterval(() => {
+      setShowLastName((prev) => !prev)
+    }, 3000)
+    return () => clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+    const scroller = document.querySelector('main')
+    if (!scroller) return
+
+    const items = [topRef.current, dirRef.current, brandRef.current].filter(Boolean)
+    const reduce =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let isActive = false
+
+    function reset() {
+      gsap.killTweensOf(items)
+      gsap.set(items, { opacity: 0, y: 24 })
     }
 
-    useEffect(() => () => clearTimeout(copyTimer.current), [])
-
-    // ── Entrance animation driven by snap scroll position ───────────
-    useEffect(() => {
-        const section = sectionRef.current
-        if (!section) return
-
-        const scroller = document.querySelector('main')
-        if (!scroller) return
-
-        const items = [headerRef.current, panelRef.current, stripRef.current].filter(Boolean)
-        const reduce =
-            typeof window !== 'undefined' &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-        let isActive = false
-
-        function reset() {
-            tlRef.current?.kill()
-            gsap.set(items, { opacity: 0, y: 34 })
-        }
-
-        function play() {
-            reset()
-            const tl = gsap.timeline()
-            tlRef.current = tl
-            tl.to(headerRef.current, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 0)
-                .to(panelRef.current, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 0.14)
-                .to(stripRef.current, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.28)
-        }
-
-        if (reduce) {
-            gsap.set(items, { opacity: 1, y: 0 })
-            isActive = true
-        } else {
-            reset()
-        }
-
-        function onScroll() {
-            const scrollY = scroller.scrollTop
-            const top = section.offsetTop
-            const height = section.offsetHeight
-            const inRange =
-                scrollY + window.innerHeight * 0.7 >= top &&
-                scrollY <= top + height - window.innerHeight * 0.1
-
-            if (inRange && !isActive) {
-                isActive = true
-                play()
-            } else if (!inRange && isActive && !reduce) {
-                isActive = false
-                reset()
-            }
-        }
-
-        scroller.addEventListener('scroll', onScroll, { passive: true })
-        onScroll()
-
-        return () => {
-            scroller.removeEventListener('scroll', onScroll)
-            tlRef.current?.kill()
-        }
-    }, [])
-
-    const channels = profile.socials
-        .map((s) => ({ ...s, Icon: SOCIAL_ICONS[s.label] }))
-        .filter((s) => s.Icon)
-    const whatsappNumber = profile.phone.replace(/\D/g, '')
-    if (whatsappNumber) {
-        channels.push({
-            label: 'WhatsApp',
-            href: `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hi ${profile.name.first}, I would like to connect with you.`)}`,
-            Icon: FaWhatsapp,
-            hint: 'Message directly',
-            className: styles.whatsappChannel,
-        })
+    function play() {
+      reset()
+      setShowLastName(false)
+      gsap.to(items, {
+        opacity: 1,
+        y: 0,
+        duration: 0.65,
+        stagger: 0.1,
+        ease: 'power3.out',
+      })
     }
 
-    return (
-        <section ref={sectionRef} className={styles.section} id="contact">
-            {/* Backdrop decoration */}
-            <div className={styles.orbA} aria-hidden="true" />
-            <div className={styles.orbB} aria-hidden="true" />
-            <div className={styles.gridLines} aria-hidden="true" />
-            <span className={styles.ghostWord} aria-hidden="true">Contact</span>
+    if (reduce) {
+      gsap.set(items, { opacity: 1, y: 0 })
+      isActive = true
+    } else {
+      reset()
+    }
 
-            <div className={styles.inner}>
-                {/* ── Header ───────────────────────────────────────────── */}
-                <header ref={headerRef} className={styles.header}>
-                    <span className={styles.eyebrow}>
-                        <span className={styles.eyebrowDot} />
-                        {CONTACT.eyebrow}
-                    </span>
+    function onScroll() {
+      const scrollY = scroller.scrollTop
+      const top = section.offsetTop
+      const height = section.offsetHeight
+      const inRange =
+        scrollY + window.innerHeight * 0.75 >= top &&
+        scrollY <= top + height - window.innerHeight * 0.1
 
-                    <h2 className={styles.title}>
-                        <span className={styles.titleLine}>{CONTACT.headingLine1}</span>
-                        <span className={styles.titleAccent}>{CONTACT.headingLine2}</span>
-                    </h2>
+      if (inRange && !isActive) {
+        isActive = true
+        play()
+      } else if (!inRange && isActive && !reduce) {
+        isActive = false
+        reset()
+      }
+    }
 
-                    <p className={styles.subtitle}>{CONTACT.supportingText}</p>
-                </header>
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => scroller.removeEventListener('scroll', onScroll)
+  }, [])
 
-                {/* ── Contact panel ────────────────────────────────────── */}
-                <div ref={panelRef} className={styles.panel}>
-                    <div className={styles.emailRow}>
-                        <span className={styles.emailIcon}>
-                            <FiMail size={18} />
-                        </span>
-                        <div className={styles.emailMeta}>
-                            <span className={styles.emailLabel}>Direct Email</span>
-                            <a className={styles.emailValue} href={`mailto:${profile.email}`}>
-                                {profile.email}
-                            </a>
-                            {profile.phone && (
-                                <a className={styles.phoneValue} href={`tel:${profile.phone.replace(/[^\d+]/g, '')}`}>
-                                    <FiPhone size={13} />
-                                    {profile.phone}
-                                </a>
-                            )}
-                        </div>
-                        <button
-                            type="button"
-                            className={`${styles.copyBtn} ${copied ? styles.copyBtnActive : ''}`}
-                            onClick={handleCopy}
-                            aria-label="Copy email address to clipboard"
-                        >
-                            {copied ? <FiCheck size={14} /> : <FiCopy size={14} />}
-                            <span>{copied ? 'Copied' : 'Copy'}</span>
-                        </button>
-                    </div>
+  function navigateTo(idx) {
+    window.dispatchEvent(new CustomEvent('portfolio-navigate', { detail: { idx } }))
+  }
 
-                    <div className={styles.channels}>
-                        {channels.map(({ label, href, Icon, hint = 'View profile', className = '' }) => (
-                            <a
-                                key={label}
-                                href={href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`${styles.channelCard} ${className}`}
-                                aria-label={`${label}: ${hint}`}
-                            >
-                                <span className={styles.channelIcon}>
-                                    <Icon size={17} />
-                                </span>
-                                <span className={styles.channelBody}>
-                                    <span className={styles.channelLabel}>{label}</span>
-                                    <span className={styles.channelHint}>{hint}</span>
-                                </span>
-                                <FiArrowUpRight className={styles.channelArrow} size={16} />
-                            </a>
-                        ))}
-                    </div>
+  const githubUrl = profile.socials.find((s) => s.label === 'GitHub')?.href
+  const linkedinUrl = profile.socials.find((s) => s.label === 'LinkedIn')?.href
 
-                    <div className={styles.ctaRow}>
-                        <a
-                            className={styles.primaryCta}
-                            href={`mailto:${profile.email}?subject=Let's%20work%20together`}
-                        >
-                            <span>Start a Conversation</span>
-                            <FiArrowUpRight size={16} />
-                        </a>
-                        <span className={styles.responseNote}>
-                            <FiActivity size={13} />
-                            Typically replies within 24 hours
-                        </span>
-                    </div>
-                </div>
+  return (
+    <section ref={sectionRef} className={styles.section} id="contact" data-inner-scroll>
+      <div className={styles.container}>
+        {/* ── Top Editorial CTA Row ──────────────────────────────────── */}
+        <header ref={topRef} className={styles.topRow}>
+          <div className={styles.headlineBlock}>
+            <h2 className={styles.headline}>
+              Have a project in mind?
+              <span className={styles.headlineMuted}>Let&apos;s talk.</span>
+            </h2>
+          </div>
+
+          <div className={styles.ctaBar}>
+            <a
+              href={whatsappHref || `tel:${profile.phone}`}
+              target={whatsappHref ? '_blank' : undefined}
+              rel={whatsappHref ? 'noopener noreferrer' : undefined}
+              className={styles.primaryCallBtn}
+            >
+              <span>Book a call</span>
+              <span className={styles.callArrowCircle} aria-hidden="true">
+                <FiArrowRight size={13} />
+              </span>
+            </a>
+
+            <a href={`mailto:${profile.email}`} className={styles.outlineBtn}>
+              Send a message
+            </a>
+
+            <button
+              type="button"
+              onClick={handleCopy}
+              className={styles.copyEmailPill}
+              aria-label={`Copy email ${profile.email}`}
+            >
+              <span className={styles.emailText}>{profile.email}</span>
+              <span className={styles.copyTag}>
+                {copied ? (
+                  <>
+                    <FiCheck size={12} aria-hidden="true" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <FiCopy size={12} aria-hidden="true" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </span>
+            </button>
+          </div>
+        </header>
+
+        <div className={styles.divider} />
+
+        {/* ── 4-Column Editorial Directory ───────────────────────────── */}
+        <div ref={dirRef} className={styles.directoryGrid}>
+          {/* Column 1: Identity & Direct Connect */}
+          <div className={styles.colIdentity}>
+            <div className={styles.profileMini}>
+              <span className={styles.miniAvatar}>
+                <Image
+                  src="/assets/myselfimage.jpeg"
+                  alt={profile.name.full}
+                  fill
+                  sizes="38px"
+                  className={styles.miniAvatarImg}
+                />
+              </span>
+              <div>
+                <p className={styles.miniName}>{profile.name.full}</p>
+                <p className={styles.miniRole}>{profile.roles.short} · AI Builder</p>
+              </div>
             </div>
 
-            {/* ── Fact strip ─────────────────────────────────────────── */}
-            <div ref={stripRef} className={styles.strip}>
-                <div className={styles.fact}>
-                    <FiMapPin size={13} className={styles.factIcon} />
-                    <span className={styles.factLabel}>Location</span>
-                    <span className={styles.factValue}>{profile.location.based}</span>
-                </div>
+            <div className={styles.connectBox}>
+              <p className={styles.connectTitle}>{profile.availabilityLabel}</p>
+              <p className={styles.connectSub}>
+                Open to Full Stack, React/Next.js &amp; AI product roles ({profile.location.availability}).
+              </p>
 
-                <div className={styles.fact}>
-                    <FiGlobe size={13} className={styles.factIcon} />
-                    <span className={styles.factLabel}>Work Mode</span>
-                    <span className={styles.factValue}>{profile.location.availability}</span>
-                </div>
-
-                <div className={styles.fact}>
-                    <FiBriefcase size={13} className={styles.factIcon} />
-                    <span className={styles.factLabel}>Focus</span>
-                    <span className={styles.factValue}>{profile.roles.short}</span>
-                </div>
-
-                <div className={styles.fact}>
-                    <span className={styles.statusDot} />
-                    <span className={styles.factLabel}>Status</span>
-                    <span className={styles.factValueAccent}>{profile.availabilityLabel}</span>
-                </div>
+              {whatsappHref && (
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.whatsappPill}
+                >
+                  <FaWhatsapp size={14} aria-hidden="true" />
+                  <span>Chat on WhatsApp</span>
+                </a>
+              )}
             </div>
+          </div>
 
-            {/* ── Legal & Policy bar ─────────────────────────────────── */}
-            <div className={styles.legalBar}>
-                <span className={styles.copyright}>
-                    &copy; {new Date().getFullYear()} {profile.name.full}. All rights reserved.
-                </span>
-                <div className={styles.legalLinks}>
-                    <Link href="/about" className={styles.legalLink}>
-                        About
-                    </Link>
-                    <span className={styles.legalDivider}>&bull;</span>
-                    <Link href="/contact" className={styles.legalLink}>
-                        Contact
-                    </Link>
-                    <span className={styles.legalDivider}>&bull;</span>
-                    <Link href="/blog" className={styles.legalLink}>
-                        Articles
-                    </Link>
-                    <span className={styles.legalDivider}>&bull;</span>
-                    <Link href="/privacy-policy" className={styles.legalLink}>
-                        Privacy Policy
-                    </Link>
-                    <span className={styles.legalDivider}>&bull;</span>
-                    <Link href="/terms" className={styles.legalLink}>
-                        Terms
-                    </Link>
-                    <span className={styles.legalDivider}>&bull;</span>
-                    <Link href="/disclaimer" className={styles.legalLink}>
-                        Disclaimer
-                    </Link>
-                </div>
+          {/* Column 2: Pages */}
+          <div className={styles.colList}>
+            <span className={styles.colHeading}>Pages</span>
+            <ul className={styles.linkList}>
+              {PAGE_NAV.map((item) => (
+                <li key={item.label}>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo(item.idx)}
+                    className={styles.dirBtn}
+                  >
+                    {item.label}
+                  </button>
+                </li>
+              ))}
+              <li>
+                <Link href="/blog" className={styles.dirLink}>
+                  Articles
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="/assets/sachin-chauhan-resume.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.dirLink}
+                >
+                  Resume
+                </a>
+              </li>
+              <li>
+                <Link href="/privacy-policy" className={styles.dirLink}>
+                  Privacy
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Featured Projects */}
+          <div className={styles.colList}>
+            <span className={styles.colHeading}>Featured Work</span>
+            <div className={styles.workList}>
+              {FEATURED_WORK.map((work) => (
+                <button
+                  key={work.title}
+                  type="button"
+                  onClick={() => navigateTo(4)}
+                  className={styles.workItem}
+                >
+                  <span className={styles.workIcon}>
+                    <SkillBrandIcon name={work.icon} size={15} colored />
+                  </span>
+                  <span className={styles.workText}>
+                    <span className={styles.workTitle}>{work.title}</span>
+                    <span className={styles.workMeta}>{work.meta}</span>
+                  </span>
+                </button>
+              ))}
             </div>
-        </section>
-    )
+          </div>
+
+          {/* Column 4: Elsewhere */}
+          <div className={styles.colList}>
+            <span className={styles.colHeading}>Elsewhere</span>
+            <div className={styles.elsewhereGrid}>
+              {linkedinUrl && (
+                <a
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.squareTile}
+                  aria-label="LinkedIn"
+                  title="LinkedIn"
+                >
+                  <FiLinkedin size={16} aria-hidden="true" />
+                </a>
+              )}
+              {githubUrl && (
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.squareTile}
+                  aria-label="GitHub"
+                  title="GitHub"
+                >
+                  <FiGithub size={16} aria-hidden="true" />
+                </a>
+              )}
+              {whatsappHref && (
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.squareTile}
+                  aria-label="WhatsApp"
+                  title="WhatsApp"
+                >
+                  <FaWhatsapp size={16} aria-hidden="true" />
+                </a>
+              )}
+              <a
+                href={`mailto:${profile.email}`}
+                className={styles.squareTile}
+                aria-label="Email"
+                title={profile.email}
+              >
+                <FiMail size={16} aria-hidden="true" />
+              </a>
+              {profile.phone && (
+                <a
+                  href={`tel:${profile.phone}`}
+                  className={styles.squareTile}
+                  aria-label="Phone"
+                  title={profile.phone}
+                >
+                  <FiPhone size={16} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+            <p className={styles.locationFoot}>
+              {profile.location.based} · {profile.location.availability}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Oversized Gradient Wordmark Footer ─────────────────────── */}
+      <footer ref={brandRef} className={styles.brandFooter}>
+        <div className={styles.wordmarkWrap} aria-hidden="true">
+          <span
+            className={`${styles.wordmarkLine} ${
+              !showLastName ? styles.wordmarkActive : styles.wordmarkExit
+            }`}
+          >
+            {profile.name.first.toLowerCase()}
+          </span>
+          <span
+            className={`${styles.wordmarkLine} ${
+              showLastName ? styles.wordmarkActive : styles.wordmarkEnter
+            }`}
+          >
+            {profile.name.last.toLowerCase()}
+          </span>
+        </div>
+
+        <div className={styles.legalBar}>
+          <span>© 2026 {profile.name.full}</span>
+          <button
+            type="button"
+            onClick={() => navigateTo(1)}
+            className={styles.backToTop}
+          >
+            <span>Back to top</span>
+            <FiArrowUp size={12} aria-hidden="true" />
+          </button>
+        </div>
+      </footer>
+    </section>
+  )
 }
