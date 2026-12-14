@@ -144,7 +144,7 @@ export default function ContactSection() {
   const linkedinUrl = profile.socials.find((s) => s.label === 'LinkedIn')?.href
 
   return (
-    <section ref={sectionRef} className={styles.section} id="contact" data-inner-scroll>
+    <section ref={sectionRef} className={styles.section} id="contact">
       <div className={styles.container}>
         {/* ── Top Editorial CTA Row ──────────────────────────────────── */}
         <header ref={topRef} className={styles.topRow}>

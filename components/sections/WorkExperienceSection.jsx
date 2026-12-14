@@ -83,7 +83,6 @@ export default function WorkExperienceSection() {
       ref={sectionRef}
       className={styles.section}
       id="experience"
-      data-inner-scroll
     >
       <div className={styles.bgGlow} aria-hidden />
       <div className={styles.gridLines} aria-hidden />
