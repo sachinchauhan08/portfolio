@@ -389,7 +389,7 @@
 .wordmarkWrap {
   position: relative;
   width: 100%;
-  height: clamp(3.6rem, 13vw, 11.5rem);
+  height: clamp(4.5rem, 18.5vw, 15.5rem);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -405,7 +405,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(3.6rem, 13vw, 11.5rem);
+  font-size: clamp(4.5rem, 18.5vw, 15.5rem);
   font-weight: 800;
   letter-spacing: -0.055em;
   line-height: 0.85;
@@ -482,15 +482,15 @@
   }
 
   .brandFooter {
-    padding: 1rem var(--page-gutter) 0.6rem;
+    padding: 0.85rem var(--page-gutter) 0.55rem;
   }
 
   .wordmarkWrap {
-    height: clamp(3.2rem, 10vh, 6.2rem);
+    height: clamp(4.5rem, 16.5vw, 11.5rem);
   }
 
   .wordmarkLine {
-    font-size: clamp(3.2rem, 10vh, 6.2rem);
+    font-size: clamp(4.5rem, 16.5vw, 11.5rem);
   }
 }
 
