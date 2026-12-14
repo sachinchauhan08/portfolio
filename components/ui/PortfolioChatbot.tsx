@@ -159,16 +159,13 @@ export default function PortfolioChatbot() {
     isOpenRef.current = isOpen
     if (!isOpen) {
       recognitionRef.current?.abort()
-      setIsListening(false)
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel()
       }
-      setIsSpeakingAudio(false)
       if (replyTimerRef.current) {
         clearTimeout(replyTimerRef.current)
         replyTimerRef.current = null
       }
-      setIsLoading(false)
     }
   }, [isOpen])
 
@@ -539,6 +536,9 @@ export default function PortfolioChatbot() {
               type="button"
               onClick={() => {
                 stopSpeaking()
+                recognitionRef.current?.abort()
+                setIsListening(false)
+                setIsLoading(false)
                 setIsOpen(false)
               }}
               className={styles.iconBtn}
