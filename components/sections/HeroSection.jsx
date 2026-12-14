@@ -1,17 +1,12 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-import Image from 'next/image'
-import { FaGithub, FaLinkedinIn } from 'react-icons/fa'
-import { FiArrowUpRight, FiSend } from 'react-icons/fi'
+import { useEffect, useRef, useState } from 'react'
+import { FiArrowDown, FiArrowUpRight, FiFileText } from 'react-icons/fi'
 import { gsap } from '@/lib/gsap'
 import profile from '@/lib/profile'
 import content from '@/data/content.json'
 import SkillBrandIcon from '@/components/ui/SkillBrandIcon'
 import styles from '@/styles/sections/HeroSection.module.css'
-
-const SOCIAL_ICON_MAP = { GitHub: FaGithub, LinkedIn: FaLinkedinIn }
-const SOCIAL_LABELS = ['GitHub', 'LinkedIn']
 
 const MARQUEE_TECH = [
   'React.js',
@@ -30,16 +25,73 @@ const MARQUEE_TECH = [
   'GitHub',
 ]
 
+const SPECIALTIES = [
+  { title: 'Production UI', stack: 'React · Next.js · Angular' },
+  { title: 'Multi-Tenant Systems', stack: 'NestJS · PostgreSQL' },
+  { title: 'AI Integrations', stack: 'OpenAI · Gemini · Claude' },
+]
+
+const ROLE_PHRASES = ['Full Stack Developer', 'AI Builder']
+
 export default function HeroSection() {
   const sectionRef = useRef(null)
   const availRef = useRef(null)
   const greetingRef = useRef(null)
   const roleRef = useRef(null)
-  const portraitRef = useRef(null)
-  const leftCalloutRef = useRef(null)
-  const rightCalloutRef = useRef(null)
-  const ctaBlockRef = useRef(null)
+  const taglineRef = useRef(null)
+  const pillsRef = useRef(null)
+  const ctaRef = useRef(null)
   const tickerRef = useRef(null)
+  const [typedRole, setTypedRole] = useState(ROLE_PHRASES[0])
+
+  // Smooth writing effect: "Full Stack Developer" <-> "AI Builder" (no cursor)
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
+    }
+
+    let phraseIdx = 0
+    let charIdx = ROLE_PHRASES[0].length
+    let isDeleting = false
+    let timer = null
+
+    function step() {
+      const current = ROLE_PHRASES[phraseIdx]
+
+      if (!isDeleting) {
+        if (charIdx < current.length) {
+          charIdx += 1
+          setTypedRole(current.slice(0, charIdx))
+          timer = setTimeout(step, 52)
+        } else {
+          isDeleting = true
+          timer = setTimeout(step, 2400)
+        }
+      } else {
+        if (charIdx > 0) {
+          charIdx -= 1
+          setTypedRole(current.slice(0, charIdx))
+          timer = setTimeout(step, 28)
+        } else {
+          isDeleting = false
+          phraseIdx = (phraseIdx + 1) % ROLE_PHRASES.length
+          timer = setTimeout(step, 220)
+        }
+      }
+    }
+
+    timer = setTimeout(() => {
+      isDeleting = true
+      step()
+    }, 2400)
+
+    return () => {
+      if (timer) clearTimeout(timer)
+    }
+  }, [])
 
   function handleViewProjects() {
     const scroller = document.querySelector('main')
@@ -51,13 +103,13 @@ export default function HeroSection() {
     }
   }
 
-  function handleConnect() {
+  function handleExploreAbout() {
     const scroller = document.querySelector('main')
-    const target = document.getElementById('contact')
+    const target = document.getElementById('about')
     if (scroller && target) {
-      gsap.to(scroller, { scrollTop: target.offsetTop, duration: 1.1, ease: 'power3.inOut' })
+      gsap.to(scroller, { scrollTop: target.offsetTop, duration: 0.9, ease: 'power3.inOut' })
     } else if (scroller) {
-      gsap.to(scroller, { scrollTop: 6 * window.innerHeight, duration: 1.2, ease: 'power3.inOut' })
+      gsap.to(scroller, { scrollTop: 2 * window.innerHeight, duration: 0.9, ease: 'power3.inOut' })
     }
   }
 
@@ -70,27 +122,22 @@ export default function HeroSection() {
       availRef.current,
       greetingRef.current,
       roleRef.current,
-      portraitRef.current,
-      leftCalloutRef.current,
-      rightCalloutRef.current,
-      ctaBlockRef.current,
+      taglineRef.current,
+      pillsRef.current,
+      ctaRef.current,
       tickerRef.current,
     ].filter(Boolean)
 
     gsap.set(targets, { opacity: 0, y: 20 })
 
     const tl = gsap.timeline({ paused: true })
-    tl.to(availRef.current, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' })
-      .to(greetingRef.current, { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' }, '-=0.32')
+    tl.to(availRef.current, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' })
+      .to(greetingRef.current, { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' }, '-=0.28')
       .to(roleRef.current, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.52')
-      .to(portraitRef.current, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '-=0.45')
-      .to(
-        [leftCalloutRef.current, rightCalloutRef.current],
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out' },
-        '-=0.4'
-      )
-      .to(ctaBlockRef.current, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, '-=0.35')
-      .to(tickerRef.current, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, '-=0.28')
+      .to(taglineRef.current, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' }, '-=0.4')
+      .to(pillsRef.current, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, '-=0.35')
+      .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, '-=0.3')
+      .to(tickerRef.current, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '-=0.25')
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -109,225 +156,118 @@ export default function HeroSection() {
     }
   }, [])
 
-  const socials = SOCIAL_LABELS
-    .map((label) => profile.socials.find((social) => social.label === label))
-    .filter(Boolean)
-
   return (
     <section ref={sectionRef} className={styles.section} id="hero">
-      {/* Concentric Orbit Rings with Continuously Revolving Icons */}
-      <div className={styles.orbitStage} aria-hidden="true">
-        <div className={`${styles.orbitRing} ${styles.ring1}`}>
-          <span className={`${styles.orbitNode} ${styles.nodeCounter1} ${styles.posTopLeft}`}>
-            <SkillBrandIcon name="Google Gemini" size={15} colored />
-          </span>
-          <span className={`${styles.orbitNode} ${styles.nodeCounter1} ${styles.posBottomRight}`}>
-            <SkillBrandIcon name="React.js" size={15} colored />
-          </span>
-        </div>
+      {/* Animated Gradient Backdrop, Corner Shapes, Glowing Particles & Floating Tech Icons */}
+      <div className={styles.ambientStage} aria-hidden="true">
+        <div className={styles.animatedGradientBg} />
+        <div className={styles.cornerShapeTopLeft} />
+        <div className={styles.cornerShapeBottomRight} />
 
-        <div className={`${styles.orbitRing} ${styles.ring2}`}>
-          <span className={`${styles.orbitNode} ${styles.nodeCounter2} ${styles.posTopCenter}`}>
-            <SkillBrandIcon name="AWS" size={15} colored />
-          </span>
-          <span className={`${styles.orbitNode} ${styles.nodeCounter2} ${styles.posRightCenter}`}>
-            <SkillBrandIcon name="Microsoft Azure" size={15} colored />
-          </span>
-          <span className={`${styles.orbitNode} ${styles.nodeCounter2} ${styles.posBottomLeft}`}>
-            <SkillBrandIcon name="Next.js" size={15} colored />
-          </span>
-        </div>
+        {/* Soft Glowing Particles */}
+        <span className={`${styles.particle} ${styles.p1}`} />
+        <span className={`${styles.particle} ${styles.p2}`} />
+        <span className={`${styles.particle} ${styles.p3}`} />
+        <span className={`${styles.particle} ${styles.p4}`} />
+        <span className={`${styles.particle} ${styles.p5}`} />
+        <span className={`${styles.particle} ${styles.p6}`} />
 
-        <div className={`${styles.orbitRing} ${styles.ring3}`}>
-          <span className={`${styles.orbitNode} ${styles.nodeCounter3} ${styles.posTopRight}`}>
-            <SkillBrandIcon name="GitHub" size={15} colored />
-          </span>
-          <span className={`${styles.orbitNode} ${styles.nodeCounter3} ${styles.posBottomRightOuter}`}>
-            <SkillBrandIcon name="Docker" size={15} colored />
-          </span>
-          <span className={`${styles.orbitNode} ${styles.nodeCounter3} ${styles.posBottomLeftOuter}`}>
-            <SkillBrandIcon name="OpenAI" size={15} colored />
-          </span>
-        </div>
+        {/* Highlighted Floating Technology Icons (Laptop & PC) */}
+        <span className={`${styles.floatIcon} ${styles.fi1}`}>
+          <SkillBrandIcon name="React.js" size={18} colored />
+        </span>
+        <span className={`${styles.floatIcon} ${styles.fi2}`}>
+          <SkillBrandIcon name="Next.js" size={18} colored />
+        </span>
+        <span className={`${styles.floatIcon} ${styles.fi3}`}>
+          <SkillBrandIcon name="TypeScript" size={18} colored />
+        </span>
+        <span className={`${styles.floatIcon} ${styles.fi4}`}>
+          <SkillBrandIcon name="Claude" size={18} colored />
+        </span>
+        <span className={`${styles.floatIcon} ${styles.fi5}`}>
+          <SkillBrandIcon name="AWS" size={18} colored />
+        </span>
+        <span className={`${styles.floatIcon} ${styles.fi6}`}>
+          <SkillBrandIcon name="Docker" size={18} colored />
+        </span>
       </div>
 
-      {/* Main Centered Editorial Stage */}
+      {/* Focused Centered Editorial Stage */}
       <div className={styles.stage}>
-        {/* Top Centered Headline */}
-        <header className={styles.headCenter}>
-          {profile.available && (
-            <div ref={availRef} className={styles.availPill}>
-              <span className={styles.availDot} aria-hidden="true" />
-              <span>{profile.availabilityLabel}</span>
-              <span className={styles.availSep} aria-hidden="true" />
-              <span className={styles.availLoc}>
-                {profile.location.based} · {profile.location.availability}
-              </span>
-            </div>
-          )}
-
-          <h1 className={styles.heroTitle}>
-            <span ref={greetingRef} className={styles.greetingRow}>
-              Hi, I&apos;m {profile.name.first} <span className={styles.waveEmoji}>👋</span>
-            </span>
-            <span ref={roleRef} className={styles.roleRow}>
-              <span className={styles.roleMuted}>{profile.roles.short}</span>{' '}
-              <span className={styles.roleAmp}>&amp;</span>{' '}
-              <span className={styles.roleStrong}>AI Builder</span>
-            </span>
-          </h1>
-        </header>
-
-        {/* Center Visual Grid: Left Callout | Portrait | Right Pitch & CTAs */}
-        <div className={styles.centerArena}>
-          {/* Left Floating Callout */}
-          <div ref={leftCalloutRef} className={styles.leftColumn}>
-            <div className={styles.calloutCard}>
-              <span className={styles.calloutIcon}>
-                <SkillBrandIcon name="Angular" size={15} colored />
-              </span>
-              <div className={styles.calloutText}>
-                <span className={styles.calloutTitle}>Woyce Technologies</span>
-                <span className={styles.calloutSub}>Software Engineer · 3 Yrs</span>
-              </div>
-              <svg
-                className={styles.arrowLeft}
-                viewBox="0 0 80 42"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M4 36 C30 38, 56 26, 74 6"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M65 7 L75 5 L73 15"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-
-            <div className={styles.miniProofCard}>
-              <div className={styles.miniIcons}>
-                <SkillBrandIcon name="React.js" size={14} colored />
-                <SkillBrandIcon name="Next.js" size={14} colored />
-                <SkillBrandIcon name="OpenAI" size={14} colored />
-              </div>
-              <div className={styles.miniCopy}>
-                <p className={styles.miniText}>
-                  {'Built '}
-                  <strong>6+ production apps</strong>
-                  {' across AI, CRM, ERP & Healthcare'}
-                </p>
-                <div className={styles.socialLinksRow}>
-                  {socials.map((social) => {
-                    const Icon = SOCIAL_ICON_MAP[social.label]
-                    if (!Icon) return null
-                    return (
-                      <a
-                        key={social.label}
-                        href={social.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.socialChip}
-                      >
-                        <Icon size={12} aria-hidden="true" />
-                        <span>{social.label}</span>
-                      </a>
-                    )
-                  })}
-                </div>
-              </div>
-            </div>
+        {profile.available && (
+          <div ref={availRef} className={styles.availPill}>
+            <span className={styles.availDot} aria-hidden="true" />
+            <span>{profile.availabilityLabel}</span>
+            <span className={styles.availSep} aria-hidden="true" />
+            <span className={styles.availLoc}>{profile.location.availability}</span>
           </div>
+        )}
 
-          {/* Center Portrait Medallion */}
-          <div ref={portraitRef} className={styles.portraitWrap}>
-            <div className={styles.portraitGlow} aria-hidden="true" />
-            <div className={styles.portraitFrame}>
-              <Image
-                src="/assets/myselfimage.jpeg"
-                alt={profile.name.full}
-                fill
-                priority
-                quality={95}
-                sizes="(max-width: 767px) 220px, 320px"
-                className={styles.portraitImg}
-              />
-              <div className={styles.portraitFade} aria-hidden="true" />
-            </div>
-          </div>
+        <h1 className={styles.heroTitle}>
+          <span ref={greetingRef} className={styles.greetingRow}>
+            Hi, I&apos;m {profile.name.full} <span className={styles.waveEmoji}>👋</span>
+          </span>
+          <span ref={roleRef} className={styles.roleRow}>
+            <span className={styles.typedBlue}>{typedRole}</span>
+          </span>
+        </h1>
 
-          {/* Right Callout + Pitch & CTAs */}
-          <div ref={ctaBlockRef} className={styles.rightColumn}>
-            <div ref={rightCalloutRef} className={styles.calloutRight}>
-              <svg
-                className={styles.arrowRight}
-                viewBox="0 0 80 42"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M76 8 C50 6, 26 18, 6 34"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M15 35 L5 35 L8 25"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span className={styles.calloutIconBlue}>
-                <SkillBrandIcon name="Google Gemini" size={15} colored />
-              </span>
-              <div className={styles.calloutText}>
-                <span className={styles.calloutTitle}>AI &amp; Full Stack</span>
-                <span className={styles.calloutSub}>React · Next.js · NestJS</span>
-              </div>
-            </div>
+        <p ref={taglineRef} className={styles.taglineStatement}>
+          <span>I craft</span>
+          <span className={styles.inlineBadge}>
+            <SkillBrandIcon name="React.js" size={14} colored />
+          </span>
+          <span className={styles.stmtStrong}>Web apps,</span>{' '}
+          <span className={styles.stmtMuted}>integrate</span>
+          <span className={styles.inlineBadge}>
+            <SkillBrandIcon name="Claude" size={14} colored />
+          </span>
+          <span className={styles.stmtStrong}>Modern AI</span>{' '}
+          <span className={styles.stmtMuted}>and scale</span>{' '}
+          <span className={styles.stmtAccent}>Full-Stack SaaS.</span>
+        </p>
 
-            <div className={styles.pitchCard}>
-              <p className={styles.pitchText}>
-                {profile.tagline}
-              </p>
-              <div className={styles.ctaRow}>
-                <button type="button" className={styles.primaryBtn} onClick={handleConnect}>
-                  <FiSend size={13} aria-hidden="true" />
-                  <span>{content.hero.secondaryCta}</span>
-                </button>
-                <button
-                  type="button"
-                  className={styles.circleArrowBtn}
-                  onClick={handleViewProjects}
-                  aria-label={content.hero.primaryCta}
-                  title={content.hero.primaryCta}
-                >
-                  <FiArrowUpRight size={16} aria-hidden="true" />
-                </button>
-                <a
-                  href="/assets/sachin-chauhan-resume.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.resumeLink}
-                >
-                  {content.hero.resumeCta}
-                </a>
-              </div>
+        <div ref={pillsRef} className={styles.specialtyDock}>
+          {SPECIALTIES.map((item) => (
+            <div key={item.title} className={styles.specialtyItem}>
+              <span className={styles.specialtyTitle}>{item.title}</span>
+              <span className={styles.specialtyStack}>{item.stack}</span>
             </div>
-          </div>
+          ))}
         </div>
+
+        <div ref={ctaRef} className={styles.ctaRow}>
+          <button type="button" className={styles.primaryBtn} onClick={handleViewProjects}>
+            <span>{content.hero.primaryCta}</span>
+            <span className={styles.primaryBtnCircle} aria-hidden="true">
+              <FiArrowUpRight size={14} />
+            </span>
+          </button>
+
+          <a
+            href="/assets/sachin-chauhan-resume.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.secondaryBtn}
+          >
+            <FiFileText size={14} aria-hidden="true" />
+            <span>{content.hero.resumeCta}</span>
+          </a>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleExploreAbout}
+          className={styles.scrollCue}
+          aria-label="Scroll to About section"
+        >
+          <span>Scroll to explore</span>
+          <FiArrowDown size={13} aria-hidden="true" />
+        </button>
       </div>
 
-      {/* Bottom Tech Stack Strip */}
+      {/* Bottom Tech Stack Marquee */}
       <div ref={tickerRef} className={styles.techStripWrap} aria-label="Core technology stack">
         <div className={styles.techStrip}>
           {[...MARQUEE_TECH, ...MARQUEE_TECH].map((tech, idx) => (

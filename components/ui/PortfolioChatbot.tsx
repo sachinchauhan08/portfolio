@@ -152,7 +152,25 @@ export default function PortfolioChatbot() {
   const moodTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const replyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const isOpenRef = useRef(false)
   const msgIdRef = useRef(0)
+
+  useEffect(() => {
+    isOpenRef.current = isOpen
+    if (!isOpen) {
+      recognitionRef.current?.abort()
+      setIsListening(false)
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
+      setIsSpeakingAudio(false)
+      if (replyTimerRef.current) {
+        clearTimeout(replyTimerRef.current)
+        replyTimerRef.current = null
+      }
+      setIsLoading(false)
+    }
+  }, [isOpen])
 
   function nextId(prefix: string): string {
     msgIdRef.current += 1
@@ -182,14 +200,29 @@ export default function PortfolioChatbot() {
     []
   )
 
+  const stopSpeaking = useCallback(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel()
+    }
+    setIsSpeakingAudio(false)
+  }, [])
+
   const handleGoodbyeClose = useCallback(() => {
+    stopSpeaking()
+    recognitionRef.current?.abort()
+    setIsListening(false)
+    if (replyTimerRef.current) {
+      clearTimeout(replyTimerRef.current)
+      replyTimerRef.current = null
+    }
+    setIsLoading(false)
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current)
     scheduleMood('goodbye', 700)
     closeTimerRef.current = setTimeout(() => {
       setIsOpen(false)
       setTimedMood(null)
     }, 620)
-  }, [scheduleMood])
+  }, [scheduleMood, stopSpeaking])
 
   // Mirror WhatsAppButton offset so floating mascots never overlap during VideoIntro
   useEffect(() => {
@@ -249,14 +282,8 @@ export default function PortfolioChatbot() {
     }
   }, [])
 
-  function stopSpeaking() {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel()
-    }
-    setIsSpeakingAudio(false)
-  }
-
   function speakText(text: string) {
+    if (!isOpenRef.current) return
     if (!ttsSupported) {
       scheduleMood('speaking', 1900, 'happy', 1200)
       return
@@ -303,7 +330,7 @@ export default function PortfolioChatbot() {
     scheduleMood('entrance', 650, 'welcome', 1800)
   }
 
-  function sendMessage(rawText: string) {
+  function sendMessage(rawText: string, fromVoice = false) {
     const trimmed = rawText.trim()
     if (!trimmed || isLoading) return
 
@@ -332,7 +359,7 @@ export default function PortfolioChatbot() {
       setMessages((prev) => [...prev, assistantMsg])
       setIsLoading(false)
 
-      if (voiceOutputEnabled && ttsSupported) {
+      if (fromVoice && voiceOutputEnabled && ttsSupported && isOpenRef.current) {
         speakText(replyText)
       } else {
         scheduleMood('speaking', 1900, 'happy', 1200)
@@ -372,7 +399,7 @@ export default function PortfolioChatbot() {
       setInput(transcript)
       if (resultItem.isFinal) {
         setIsListening(false)
-        void sendMessage(transcript)
+        sendMessage(transcript, true)
       }
     }
 
@@ -510,7 +537,10 @@ export default function PortfolioChatbot() {
             </button>
             <button
               type="button"
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                stopSpeaking()
+                setIsOpen(false)
+              }}
               className={styles.iconBtn}
               aria-label="Minimize SC AI"
               title="Minimize"
