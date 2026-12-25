@@ -269,6 +269,10 @@
 
 .stmtAccent {
   font-weight: 700;
+}
+
+.stmtAccentLetter {
+  font-weight: 700;
   background: linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #06b6d4 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -541,6 +545,66 @@
     margin-inline: calc(var(--page-gutter) * -1);
     width: calc(100% + var(--page-gutter) * 2);
   }
+}
+
+/* ─── Vertical Text Clip Slide-Down Letter Animation ─────────────────────── */
+.clipTextRoot {
+  display: inline;
+}
+
+.clipWord {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.clipSlot {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.clipLetter {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.heroPlotWrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.85rem, 1.8vh, 1.25rem);
+}
+
+.replaySketchBtn {
+  position: absolute;
+  right: clamp(1rem, 2.5vw, 1.75rem);
+  bottom: clamp(4.2rem, 8vh, 5.2rem);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 1rem 0 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-glass-light);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--card-shadow);
+  transition: transform 0.18s ease, border-color 0.2s ease;
+}
+
+.replaySketchBtn:hover {
+  border-color: rgba(46, 111, 255, 0.6);
+}
+
+.replaySketchBtn:active {
+  transform: scale(0.95);
 }
 
 @media (prefers-reduced-motion: reduce) {

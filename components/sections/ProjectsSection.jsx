@@ -18,6 +18,8 @@ import {
 import { gsap } from '@/lib/gsap'
 import profile from '@/lib/profile'
 import ProjectModal from '@/components/projects/ProjectModal'
+import AnimatedHeading3 from '@/components/ui/AnimatedHeading3'
+import ClipSlideText from '@/components/ui/ClipSlideText'
 import styles from '@/styles/sections/ProjectsSection.module.css'
 
 const PROJECTS = profile.projects
@@ -31,15 +33,38 @@ export default function ProjectsSection() {
   const [activeProject, setActiveProject] = useState(null)
 
   const resetAnim = useCallback(() => {
+    const letters = sectionRef.current?.querySelectorAll('[data-clip-letter]') || []
     gsap.killTweensOf(headerRef.current)
+    gsap.killTweensOf(letters)
     cardsRef.current.forEach((el) => el && gsap.killTweensOf(el))
     gsap.set(headerRef.current, { opacity: 0, y: 26 })
+    if (letters.length) {
+      gsap.set(letters, { y: '-115%', opacity: 0 })
+    }
     cardsRef.current.forEach((el) => el && gsap.set(el, { opacity: 0, y: 24, scale: 0.98 }))
   }, [])
 
   const playAnim = useCallback(() => {
     resetAnim()
+    const letters = sectionRef.current?.querySelectorAll('[data-clip-letter]') || []
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
     gsap.to(headerRef.current, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' })
+    if (letters.length) {
+      if (reduced) {
+        gsap.set(letters, { y: '0%', opacity: 1 })
+      } else {
+        gsap.to(letters, {
+          y: '0%',
+          opacity: 1,
+          duration: 0.5,
+          stagger: 0.015,
+          delay: 0.14,
+          ease: 'power3.out',
+          clearProps: 'transform,willChange',
+        })
+      }
+    }
     cardsRef.current.forEach((el, idx) => {
       if (el) {
         gsap.to(el, {
@@ -107,13 +132,18 @@ export default function ProjectsSection() {
         <div ref={headerRef} className={styles.header}>
           <div className={styles.eyebrowWrap}>
             <span className={styles.eyebrowLine} />
-            <span className={styles.eyebrow}>Featured Work</span>
+            <ClipSlideText text="Featured Work" className={styles.eyebrow} />
           </div>
 
           <div className={styles.titleRow}>
             <div className={styles.titleCopy}>
               <h2 className={styles.title}>
-                Projects &amp; <span className={styles.titleAccent}>Case Studies</span>
+                <ClipSlideText text="Projects &" />{' '}
+                <ClipSlideText
+                  text="Case Studies"
+                  className={styles.titleAccent}
+                  letterClassName={styles.titleAccentLetter}
+                />
               </h2>
               <p className={styles.subtitle}>
                 Production applications spanning AI platforms, CRM systems, multi-tenant SaaS,
@@ -214,7 +244,9 @@ export default function ProjectsSection() {
                       {/* Body */}
                       <div className={styles.body}>
                         <div className={styles.cardHead}>
-                          <h3 className={styles.cardTitle}>{proj.title}</h3>
+                          <AnimatedHeading3 className={styles.cardTitle} triggerOnScroll={false}>
+                            {proj.title}
+                          </AnimatedHeading3>
                           <p className={styles.cardSubtitle}>{proj.subtitle}</p>
                         </div>
 

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { FiCheckCircle, FiExternalLink, FiX } from 'react-icons/fi'
 import { FaGithub } from 'react-icons/fa'
 import ProjectGallery from '@/components/projects/ProjectGallery'
+import AnimatedHeading3 from '@/components/ui/AnimatedHeading3'
 import styles from '@/styles/ProjectModal.module.css'
 
 export default function ProjectModal({ project, onClose }) {
@@ -39,9 +40,9 @@ export default function ProjectModal({ project, onClose }) {
       >
         <div className={styles.topBar}>
           <div className={styles.topLeft}>
-            <h3 id="project-modal-title" className={styles.topTitle}>
+            <AnimatedHeading3 id="project-modal-title" className={styles.topTitle} triggerOnScroll={false}>
               {project.title}
-            </h3>
+            </AnimatedHeading3>
             <span className={styles.typeBadge}>{project.type}</span>
           </div>
           <button

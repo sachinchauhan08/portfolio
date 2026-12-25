@@ -1,0 +1,965 @@
+.pageRoot {
+  --cream: #e7e2d8;
+  --ink: #171717;
+  --red: #ef493c;
+  --deep-red: #b92725;
+  --paper: #fffdf8;
+  --loam: #241a12;
+  --hairline: rgba(23, 23, 23, 0.16);
+  --hairline-soft: rgba(23, 23, 23, 0.08);
+  --hairline-light: rgba(231, 226, 216, 0.18);
+  --hairline-light-soft: rgba(231, 226, 216, 0.09);
+  --muted: rgba(23, 23, 23, 0.56);
+  --ink-34: rgba(23, 23, 23, 0.34);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-stage: cubic-bezier(0.65, 0, 0.35, 1);
+
+  background-color: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-inter), sans-serif;
+  min-height: 100svh;
+  overflow-x: clip;
+  border-radius: 0;
+}
+
+.pageRoot *,
+.pageRoot *::before,
+.pageRoot *::after {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ─── Typography Helpers ─────────────────────────────────────────────────── */
+.mono {
+  font-family: var(--font-martian-mono), monospace;
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.45;
+}
+
+.display {
+  font-family: var(--font-anton), sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 0.86;
+}
+
+/* ─── Top Editorial Nav ──────────────────────────────────────────────────── */
+.topNav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px clamp(16px, 4vw, 56px);
+  background: rgba(36, 26, 18, 0.86);
+  border-bottom: 1px solid var(--hairline-light);
+  color: var(--cream);
+  backdrop-filter: blur(6px);
+}
+
+.wordmark {
+  font-family: var(--font-anton), sans-serif;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--cream);
+  display: inline-flex;
+  gap: 0.18em;
+}
+
+.wordmarkRed {
+  color: var(--red);
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 26px);
+}
+
+.navLink {
+  color: var(--cream);
+  text-decoration: none;
+  opacity: 0.78;
+  transition: opacity 0.25s var(--ease-out), color 0.25s var(--ease-out);
+}
+
+.navLink:hover {
+  opacity: 1;
+  color: var(--red);
+}
+
+/* ─── Per-Atom Reveal System ─────────────────────────────────────────────── */
+.splitWrap {
+  display: inline;
+}
+
+.wordSlot {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.wordSpan {
+  display: inline-block;
+}
+
+.wordStatic {
+  display: inline-block;
+}
+
+.pageRoot [data-rev] {
+  opacity: 0;
+  transform: translate3d(0, 0.42em, 0);
+  transition:
+    opacity 0.68s var(--ease-out),
+    transform 0.68s var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+.pageRoot [data-rev='in'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ─── Shared Sticky Stage Shell ──────────────────────────────────────────── */
+.stageHero {
+  position: relative;
+  height: 280svh;
+  background: var(--loam);
+  color: var(--cream);
+}
+
+.stageManifesto {
+  position: relative;
+  height: 260svh;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.stageRail {
+  position: relative;
+  height: 340svh;
+  background: var(--cream);
+  color: var(--ink);
+  border-top: 1px solid var(--hairline);
+}
+
+.stageArtifact {
+  position: relative;
+  height: 420svh;
+  background: var(--loam);
+  color: var(--cream);
+}
+
+.stageSeason {
+  position: relative;
+  height: 300svh;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.stickyInner {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* ─── Stage 1: Poster Hero ───────────────────────────────────────────────── */
+.heroCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.heroCenter {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4vw;
+  text-align: center;
+}
+
+.heroLockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.8vw, 22px);
+  transform: translate3d(0, var(--hero-type-y, 0px), 0) scale(var(--hero-type-scale, 1));
+  opacity: var(--hero-type-alpha, 1);
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.heroLineEyebrow {
+  font-size: min(clamp(22px, 4.6vw, 64px), calc(92vw / (19 * 0.44)));
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+}
+
+.heroLineBrand {
+  font-size: min(clamp(56px, 17vw, 230px), calc(92vw / (10 * 0.44)));
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+  color: var(--red);
+}
+
+.heroMetaBar {
+  position: absolute;
+  left: clamp(16px, 4vw, 56px);
+  right: clamp(16px, 4vw, 56px);
+  bottom: clamp(18px, 3.2svh, 34px);
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline-light);
+  opacity: var(--hero-meta-alpha, 1);
+}
+
+.heroMetaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.heroMetaLabel {
+  color: rgba(231, 226, 216, 0.56);
+}
+
+.heroMetaValue {
+  color: var(--cream);
+}
+
+/* ─── Stage 2: Clip-Wipe Manifesto ───────────────────────────────────────── */
+.manifestoInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 clamp(20px, 5vw, 72px);
+}
+
+.manifestoEyebrow {
+  margin-bottom: 24px;
+  color: var(--muted);
+}
+
+.manifestoBox {
+  position: relative;
+  width: min(16ch, 100%);
+  transform: scale(var(--manifesto-scale, 1));
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.manifestoBase,
+.manifestoFill {
+  font-family: var(--font-anton), sans-serif;
+  font-weight: 400;
+  font-size: clamp(34px, 5.6vw, 78px);
+  line-height: 0.92;
+  letter-spacing: -0.028em;
+  text-transform: uppercase;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+
+.manifestoBase {
+  color: var(--ink-34);
+}
+
+.manifestoFill {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  clip-path: inset(calc(100% - var(--manifesto-wipe, 0%)) 0 0);
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+/* ─── Stage 3: Horizontal Card Rail ──────────────────────────────────────── */
+.railHeader {
+  position: absolute;
+  top: clamp(72px, 10svh, 104px);
+  left: clamp(20px, 4vw, 56px);
+  right: clamp(20px, 4vw, 56px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  z-index: 3;
+}
+
+.railTitle {
+  font-size: clamp(32px, 4.4vw, 62px);
+  margin: 6px 0 0;
+}
+
+.railHint {
+  color: var(--muted);
+  text-align: right;
+}
+
+.railViewport {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: clamp(28px, 5svh, 52px);
+  padding-top: clamp(160px, 24svh, 210px);
+}
+
+.railTrack {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: clamp(16px, 2vw, 28px);
+  padding-left: clamp(20px, 4vw, 56px);
+  padding-right: clamp(20px, 4vw, 56px);
+  width: max-content;
+  transform: translate3d(calc(-1 * var(--rail-progress, 0) * var(--rail-overflow, 0px)), 0, 0);
+  will-change: transform;
+}
+
+.card {
+  flex: 0 0 clamp(230px, 26vw, 330px);
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+}
+
+.cardPlateWrap {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-bottom: 1.5px solid var(--ink);
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.plateCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cardBody {
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardTitle {
+  font-size: clamp(22px, 2.2vw, 30px);
+  margin: 0;
+  color: var(--ink);
+}
+
+.cardMetaRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.cardType {
+  color: var(--muted);
+}
+
+.cardPrice {
+  color: var(--red);
+  flex-shrink: 0;
+}
+
+.railMeterWrap {
+  margin: clamp(18px, 2.6svh, 28px) clamp(20px, 4vw, 56px) 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.railMeterTrack {
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+  position: relative;
+}
+
+.railMeterFill {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  height: 3px;
+  width: 100%;
+  background: var(--red);
+  transform-origin: left center;
+  transform: scaleX(var(--rail-progress, 0));
+  will-change: transform;
+}
+
+/* ─── Stage 4: Printed Artifact ──────────────────────────────────────────── */
+.artifactGrid {
+  height: 100%;
+  padding: clamp(74px, 10svh, 100px) clamp(20px, 4vw, 56px) clamp(24px, 4svh, 44px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: center;
+}
+
+.artifactCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transform: translate3d(var(--packet-copy-x, 0px), 0, 0);
+  will-change: transform;
+}
+
+.artifactEyebrow {
+  color: rgba(231, 226, 216, 0.62);
+}
+
+.artifactHeadline {
+  font-size: clamp(32px, 4.4vw, 60px);
+  margin: 0;
+  color: var(--cream);
+}
+
+.artifactLede {
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(231, 226, 216, 0.78);
+  max-width: 46ch;
+  margin: 0;
+}
+
+.cueList {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.cueItem {
+  border: 1px solid var(--hairline-light);
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 10px;
+  align-items: start;
+  opacity: 0.45;
+  transition:
+    border-color 0.35s var(--ease-stage),
+    opacity 0.35s var(--ease-stage);
+}
+
+.cueActive {
+  border-color: var(--red);
+  opacity: 1;
+}
+
+.cueNum {
+  color: var(--red);
+}
+
+.cueTitle {
+  color: var(--cream);
+  margin-bottom: 2px;
+}
+
+.cueDetail {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgba(231, 226, 216, 0.72);
+  margin: 0;
+}
+
+.statusBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline-light);
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+.statusText {
+  color: var(--cream);
+}
+
+.artifactStageRight {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.packetOuter {
+  position: relative;
+  width: min(370px, 38vw);
+  max-height: 72svh;
+  aspect-ratio: 3 / 4;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  opacity: var(--packet-alpha, 0);
+  transform: translate3d(0, var(--packet-enter, 38px), 0) scale(var(--packet-scale, 0.78));
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.packetPerforation {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 21%;
+  border-top: 2px dashed var(--ink);
+  opacity: var(--packet-cut, 0);
+  transform: translate3d(0, calc(var(--packet-cut, 0) * -14px), 0);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.packetHeader {
+  padding: 12px 14px 10px;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.packetHouseRef {
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.packetVariety {
+  font-size: clamp(26px, 3vw, 42px);
+  margin: 0;
+  color: var(--ink);
+}
+
+.packetPlate {
+  flex: 1;
+  min-height: 0;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.packetFoot {
+  padding: 8px 14px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.packetRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.packetRow:last-child {
+  border-bottom: 0;
+}
+
+.packetKey {
+  color: var(--muted);
+}
+
+.packetVal {
+  color: var(--red);
+}
+
+.packetMeterTrack {
+  width: min(370px, 38vw);
+  height: 1px;
+  background: var(--hairline-light);
+  position: relative;
+}
+
+.packetMeterFill {
+  position: absolute;
+  inset: -1px 0 0 0;
+  height: 3px;
+  background: var(--red);
+  transform-origin: left center;
+  transform: scaleX(var(--packet-meter, 0));
+  will-change: transform;
+}
+
+/* ─── Stage 5: Parallax Season Band ──────────────────────────────────────── */
+.seasonCanvasWrap {
+  position: absolute;
+  inset: -6%;
+  transform: translate3d(0, var(--season-y, -4%), 0) scale(var(--season-scale, 1.1));
+  transform-origin: center center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.seasonCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.seasonContent {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: clamp(72px, 10svh, 100px) clamp(20px, 4vw, 56px) clamp(28px, 5svh, 52px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(18px, 3svh, 30px);
+}
+
+.seasonEyebrow {
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.seasonHeadline {
+  font-size: clamp(38px, 5.4vw, 76px);
+  margin: 0;
+  color: var(--ink);
+}
+
+.chaptersRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2.4vw, 28px);
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+}
+
+.chapter {
+  opacity: 0.3;
+  transition: opacity 0.45s var(--ease-stage);
+  padding: 14px 16px;
+  background: rgba(231, 226, 216, 0.78);
+  border: 1px solid var(--hairline);
+}
+
+.chapterActive {
+  opacity: 1;
+  border-color: var(--ink);
+}
+
+.chapterLabel {
+  color: var(--red);
+  margin-bottom: 6px;
+}
+
+.chapterTitle {
+  font-size: clamp(22px, 2.3vw, 32px);
+  margin: 0 0 8px;
+}
+
+.chapterCopy {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0;
+}
+
+/* ─── Band 6: Ruled Price Table ──────────────────────────────────────────── */
+.normalBand {
+  background: var(--cream);
+  color: var(--ink);
+  padding: clamp(56px, 8svh, 96px) clamp(20px, 4vw, 56px);
+  border-top: 1px solid var(--hairline);
+}
+
+.bandHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.bandHeadline {
+  font-size: clamp(34px, 4.4vw, 62px);
+  margin: 6px 0 0;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.priceTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.priceTable th,
+.priceTable td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: middle;
+}
+
+.priceTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.priceTable th {
+  color: var(--muted);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.tableVariety {
+  font-family: var(--font-anton), sans-serif;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.tableBotanical {
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.tablePrice {
+  color: var(--red);
+  text-align: right;
+}
+
+.tablePriceHeader {
+  text-align: right;
+}
+
+/* ─── Band 7: Native Details FAQ ─────────────────────────────────────────── */
+.faqList {
+  border-top: 1.5px solid var(--ink);
+}
+
+.faqItem {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.faqSummary {
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.faqSummary::-webkit-details-marker {
+  display: none;
+}
+
+.faqQuestion {
+  font-family: var(--font-anton), sans-serif;
+  font-size: clamp(20px, 2.4vw, 30px);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.faqIcon {
+  color: var(--red);
+  flex-shrink: 0;
+}
+
+.faqItem[open] .faqIcon {
+  color: var(--ink);
+}
+
+.faqAnswer {
+  padding: 0 0 20px;
+  max-width: 66ch;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ─── Band 8: Dark Footer ────────────────────────────────────────────────── */
+.footer {
+  background: var(--loam);
+  color: var(--cream);
+  padding: clamp(56px, 8svh, 92px) clamp(20px, 4vw, 56px) clamp(32px, 5svh, 48px);
+}
+
+.footerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--hairline-light);
+}
+
+.footerWordmark {
+  font-size: clamp(44px, 8vw, 112px);
+  margin: 8px 0 0;
+}
+
+.footerNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+}
+
+.footerLink {
+  color: var(--cream);
+  text-decoration: none;
+  opacity: 0.78;
+}
+
+.footerLink:hover {
+  opacity: 1;
+  color: var(--red);
+}
+
+.footerLines {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 22px;
+}
+
+.footerLine {
+  color: rgba(231, 226, 216, 0.72);
+}
+
+.actionBtn {
+  display: inline-block;
+  padding: 11px 18px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
+}
+
+.actionBtn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ─── Responsive Breakpoints ─────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .navLinks {
+    display: none;
+  }
+
+  .heroMetaBar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .artifactGrid {
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+
+  .packetOuter,
+  .packetMeterTrack {
+    width: min(290px, 72vw);
+  }
+
+  .chaptersRow {
+    grid-template-columns: 1fr;
+  }
+
+  .footerLines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ─── Reduced Motion ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .pageRoot [data-rev] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .stageRail {
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .stageRail .stickyInner {
+    position: relative;
+    height: auto;
+    overflow: visible;
+    padding-bottom: 48px;
+  }
+
+  .railHeader {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    padding: 48px clamp(20px, 4vw, 56px) 24px;
+  }
+
+  .railViewport {
+    padding-top: 0;
+  }
+
+  .railTrack {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    transform: none;
+  }
+
+  .railMeterWrap {
+    display: none;
+  }
+
+  .packetOuter {
+    opacity: 1;
+    transform: none;
+  }
+
+  .seasonCanvasWrap {
+    transform: none;
+  }
+}

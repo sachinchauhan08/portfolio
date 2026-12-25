@@ -6,11 +6,35 @@ import { gsap } from '@/lib/gsap'
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa'
 import { FiAward } from 'react-icons/fi'
 import profile from '@/lib/profile'
+import AnimatedHeading3 from '@/components/ui/AnimatedHeading3'
 import styles from '@/styles/sections/AboutSection.module.css'
 
 const SOCIAL_ICONS = {
   GitHub: FaGithub,
   LinkedIn: FaLinkedinIn,
+}
+
+function ClipSlideText({ text, className = '', letterClassName = '' }) {
+  const words = text.split(' ')
+  return (
+    <span className={`${styles.clipTextRoot} ${className}`} aria-label={text}>
+      {words.map((word, wordIdx) => (
+        <span key={`${word}-${wordIdx}`} className={styles.clipWord} aria-hidden="true">
+          {Array.from(word).map((char, charIdx) => (
+            <span key={`${char}-${charIdx}`} className={styles.clipSlot}>
+              <span
+                data-about-letter=""
+                className={`${styles.clipLetter} ${letterClassName}`}
+              >
+                {char}
+              </span>
+            </span>
+          ))}
+          {wordIdx < words.length - 1 ? '\u00A0' : null}
+        </span>
+      ))}
+    </span>
+  )
 }
 
 export default function AboutSection() {
@@ -28,16 +52,40 @@ export default function AboutSection() {
     const isMobileOrTablet = typeof window !== 'undefined' && window.innerWidth <= 1024
 
     function resetAnim() {
+      const letters = section.querySelectorAll('[data-about-letter]')
       gsap.killTweensOf(photoColRef.current)
       gsap.killTweensOf(contentRef.current)
+      gsap.killTweensOf(letters)
       gsap.set(photoColRef.current, { opacity: 0, x: -32 })
       gsap.set(contentRef.current, { opacity: 0, y: 24 })
+      if (letters.length) {
+        gsap.set(letters, { y: '-115%', opacity: 0 })
+      }
     }
 
     function playAnim() {
       resetAnim()
+      const letters = section.querySelectorAll('[data-about-letter]')
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
       gsap.to(photoColRef.current, { opacity: 1, x: 0, duration: 0.75, ease: 'power3.out' })
       gsap.to(contentRef.current, { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out', delay: 0.12 })
+
+      if (letters.length) {
+        if (reduced) {
+          gsap.set(letters, { y: '0%', opacity: 1 })
+        } else {
+          gsap.to(letters, {
+            y: '0%',
+            opacity: 1,
+            duration: 0.5,
+            stagger: 0.015,
+            delay: 0.18,
+            ease: 'power3.out',
+            clearProps: 'transform,willChange',
+          })
+        }
+      }
     }
 
     if (isMobileOrTablet) {
@@ -127,11 +175,15 @@ export default function AboutSection() {
             <header className={styles.introHeader}>
               <div className={styles.eyebrowWrap}>
                 <span className={styles.eyebrowLine} aria-hidden />
-                <span className={styles.eyebrow}>About Me</span>
+                <ClipSlideText text="About Me" className={styles.eyebrow} />
               </div>
               <h2 className={styles.heading}>
-                <span className={styles.headingAccent}>{profile.name.full}</span>
-                <span className={styles.headingRole}>{profile.roles.short}</span>
+                <ClipSlideText
+                  text={profile.name.full}
+                  className={styles.headingAccent}
+                  letterClassName={styles.headingAccentLetter}
+                />
+                <ClipSlideText text={profile.roles.short} className={styles.headingRole} />
               </h2>
             </header>
 
@@ -151,7 +203,9 @@ export default function AboutSection() {
                 <div className={styles.educationHeading}>
                   <div>
                     <span className={styles.educationEyebrow}>Academic foundation</span>
-                    <h3 className={styles.educationTitle} id="education-title">Education</h3>
+                    <AnimatedHeading3 className={styles.educationTitle} id="education-title" triggerOnScroll={false}>
+                      Education
+                    </AnimatedHeading3>
                   </div>
                   <FiAward className={styles.educationIcon} size={19} aria-hidden />
                 </div>

@@ -16,6 +16,8 @@ import {
 } from 'react-icons/fi'
 import profile from '@/lib/profile'
 import SkillBrandIcon from '@/components/ui/SkillBrandIcon'
+import AnimatedHeading3 from '@/components/ui/AnimatedHeading3'
+import ClipSlideText from '@/components/ui/ClipSlideText'
 import styles from '@/styles/sections/SkillsSection.module.css'
 
 const CATEGORY_ICONS = {
@@ -113,17 +115,40 @@ export default function SkillsSection() {
     const isMobileOrTablet = typeof window !== 'undefined' && window.innerWidth <= 1024
 
     function resetAnim() {
-      gsap.killTweensOf([headerRef.current, railRef.current, stageRef.current])
+      const letters = section.querySelectorAll('[data-clip-letter]')
+      gsap.killTweensOf([headerRef.current, railRef.current, stageRef.current, letters])
       gsap.set(headerRef.current, { opacity: 0, y: 24 })
       gsap.set(railRef.current, { opacity: 0, x: -20 })
       gsap.set(stageRef.current, { opacity: 0, y: 20, scale: 0.99 })
+      if (letters.length) {
+        gsap.set(letters, { y: '-115%', opacity: 0 })
+      }
     }
 
     function playAnim() {
       resetAnim()
+      const letters = section.querySelectorAll('[data-clip-letter]')
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
       gsap.to(headerRef.current, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' })
       gsap.to(railRef.current, { opacity: 1, x: 0, duration: 0.55, ease: 'power2.out', delay: 0.12 })
       gsap.to(stageRef.current, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'power3.out', delay: 0.18 })
+
+      if (letters.length) {
+        if (reduced) {
+          gsap.set(letters, { y: '0%', opacity: 1 })
+        } else {
+          gsap.to(letters, {
+            y: '0%',
+            opacity: 1,
+            duration: 0.5,
+            stagger: 0.015,
+            delay: 0.14,
+            ease: 'power3.out',
+            clearProps: 'transform,willChange',
+          })
+        }
+      }
     }
 
     if (isMobileOrTablet) {
@@ -180,13 +205,18 @@ export default function SkillsSection() {
           <div className={styles.eyebrowWrap}>
             <span className={styles.eyebrowDot} aria-hidden />
             <span className={styles.eyebrowLine} aria-hidden />
-            <span className={styles.eyebrow}>Capabilities &amp; Technical Architecture</span>
+            <ClipSlideText text="Capabilities & Technical Architecture" className={styles.eyebrow} />
           </div>
 
           <div className={styles.headerMain}>
             <div className={styles.headerCopy}>
               <h2 className={styles.title}>
-                Skills &amp; <span className={styles.titleAccent}>Specializations</span>
+                <ClipSlideText text="Skills &" />{' '}
+                <ClipSlideText
+                  text="Specializations"
+                  className={styles.titleAccent}
+                  letterClassName={styles.titleAccentLetter}
+                />
               </h2>
               <p className={styles.subtitle}>
                 Production-tested engineering stack paired with active exploration across modern AI,
@@ -278,7 +308,9 @@ export default function SkillsSection() {
                   </div>
                   <div className={styles.stageTitleCopy}>
                     <div className={styles.stageTitleRow}>
-                      <h3 className={styles.stageTitle}>{activeGroup.category}</h3>
+                      <AnimatedHeading3 className={styles.stageTitle} triggerOnScroll={false}>
+                        {activeGroup.category}
+                      </AnimatedHeading3>
                       {activeGroup.isAI && <span className={styles.stageAiBadge}>AI Focus</span>}
                     </div>
                     <p className={styles.stageTagline}>{activeGroup.tagline}</p>

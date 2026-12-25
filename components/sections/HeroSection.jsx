@@ -6,6 +6,7 @@ import { gsap } from '@/lib/gsap'
 import profile from '@/lib/profile'
 import content from '@/data/content.json'
 import SkillBrandIcon from '@/components/ui/SkillBrandIcon'
+import { PlotReveal } from '@/components/plot-reveal'
 import styles from '@/styles/sections/HeroSection.module.css'
 
 const MARQUEE_TECH = [
@@ -33,6 +34,29 @@ const SPECIALTIES = [
 
 const ROLE_PHRASES = ['Full Stack Developer', 'AI Builder']
 
+function ClipSlideText({ text, className = '', letterClassName = '' }) {
+  const words = text.split(' ')
+  return (
+    <span className={`${styles.clipTextRoot} ${className}`} aria-label={text}>
+      {words.map((word, wordIdx) => (
+        <span key={`${word}-${wordIdx}`} className={styles.clipWord} aria-hidden="true">
+          {Array.from(word).map((char, charIdx) => (
+            <span key={`${char}-${charIdx}`} className={styles.clipSlot}>
+              <span
+                data-hero-letter=""
+                className={`${styles.clipLetter} ${letterClassName}`}
+              >
+                {char}
+              </span>
+            </span>
+          ))}
+          {wordIdx < words.length - 1 ? '\u00A0' : null}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 export default function HeroSection() {
   const sectionRef = useRef(null)
   const availRef = useRef(null)
@@ -43,6 +67,7 @@ export default function HeroSection() {
   const ctaRef = useRef(null)
   const tickerRef = useRef(null)
   const [typedRole, setTypedRole] = useState(ROLE_PHRASES[0])
+  const [sketchRun, setSketchRun] = useState(1)
 
   // Smooth writing effect: "Full Stack Developer" <-> "AI Builder" (no cursor)
   useEffect(() => {
@@ -118,42 +143,68 @@ export default function HeroSection() {
     if (!section) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    const targets = [
-      availRef.current,
-      greetingRef.current,
-      roleRef.current,
-      taglineRef.current,
-      pillsRef.current,
-      ctaRef.current,
-      tickerRef.current,
-    ].filter(Boolean)
+    const ctx = gsap.context(() => {
+      const greetingLetters = greetingRef.current?.querySelectorAll('[data-hero-letter]') || []
+      const taglineLetters = taglineRef.current?.querySelectorAll('[data-hero-letter]') || []
+      const pillsLetters = pillsRef.current?.querySelectorAll('[data-hero-letter]') || []
 
-    gsap.set(targets, { opacity: 0, y: 20 })
+      const blockTargets = [
+        availRef.current,
+        roleRef.current,
+        ctaRef.current,
+        tickerRef.current,
+      ].filter(Boolean)
 
-    const tl = gsap.timeline({ paused: true })
-    tl.to(availRef.current, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' })
-      .to(greetingRef.current, { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' }, '-=0.28')
-      .to(roleRef.current, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.52')
-      .to(taglineRef.current, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' }, '-=0.4')
-      .to(pillsRef.current, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, '-=0.35')
-      .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, '-=0.3')
-      .to(tickerRef.current, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '-=0.25')
+      gsap.set(blockTargets, { opacity: 0, y: 18 })
+      gsap.set([greetingLetters, taglineLetters, pillsLetters], {
+        y: '-115%',
+        opacity: 0,
+      })
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          tl.play()
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.2 }
-    )
-    observer.observe(section)
+      const tl = gsap.timeline({ delay: 0.08 })
+      tl.to(availRef.current, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' })
+        .to(
+          greetingLetters,
+          {
+            y: '0%',
+            opacity: 1,
+            duration: 0.52,
+            stagger: 0.022,
+            ease: 'power3.out',
+            clearProps: 'transform,willChange',
+          },
+          '-=0.2'
+        )
+        .to(roleRef.current, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, '-=0.32')
+        .to(
+          taglineLetters,
+          {
+            y: '0%',
+            opacity: 1,
+            duration: 0.48,
+            stagger: 0.012,
+            ease: 'power3.out',
+            clearProps: 'transform,willChange',
+          },
+          '-=0.38'
+        )
+        .to(
+          pillsLetters,
+          {
+            y: '0%',
+            opacity: 1,
+            duration: 0.44,
+            stagger: 0.008,
+            ease: 'power3.out',
+            clearProps: 'transform,willChange',
+          },
+          '-=0.3'
+        )
+        .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, '-=0.3')
+        .to(tickerRef.current, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '-=0.25')
+    }, sectionRef)
 
-    return () => {
-      observer.disconnect()
-      tl.kill()
-    }
+    return () => ctx.revert()
   }, [])
 
   return (
@@ -195,77 +246,98 @@ export default function HeroSection() {
 
       {/* Focused Centered Editorial Stage */}
       <div className={styles.stage}>
-        {profile.available && (
-          <div ref={availRef} className={styles.availPill}>
-            <span className={styles.availDot} aria-hidden="true" />
-            <span>{profile.availabilityLabel}</span>
-            <span className={styles.availSep} aria-hidden="true" />
-            <span className={styles.availLoc}>{profile.location.availability}</span>
-          </div>
-        )}
-
-        <h1 className={styles.heroTitle}>
-          <span ref={greetingRef} className={styles.greetingRow}>
-            Hi, I&apos;m {profile.name.full} <span className={styles.waveEmoji}>👋</span>
-          </span>
-          <span ref={roleRef} className={styles.roleRow}>
-            <span className={styles.typedBlue}>{typedRole}</span>
-          </span>
-        </h1>
-
-        <p ref={taglineRef} className={styles.taglineStatement}>
-          <span>I craft</span>
-          <span className={styles.inlineBadge}>
-            <SkillBrandIcon name="React.js" size={14} colored />
-          </span>
-          <span className={styles.stmtStrong}>Web apps,</span>{' '}
-          <span className={styles.stmtMuted}>integrate</span>
-          <span className={styles.inlineBadge}>
-            <SkillBrandIcon name="Claude" size={14} colored />
-          </span>
-          <span className={styles.stmtStrong}>Modern AI</span>{' '}
-          <span className={styles.stmtMuted}>and scale</span>{' '}
-          <span className={styles.stmtAccent}>Full-Stack SaaS.</span>
-        </p>
-
-        <div ref={pillsRef} className={styles.specialtyDock}>
-          {SPECIALTIES.map((item) => (
-            <div key={item.title} className={styles.specialtyItem}>
-              <span className={styles.specialtyTitle}>{item.title}</span>
-              <span className={styles.specialtyStack}>{item.stack}</span>
+        <PlotReveal key={`hero-sketch-${sketchRun}`} annotate={false} className={styles.heroPlotWrap}>
+          {profile.available && (
+            <div ref={availRef} data-plot="" className={styles.availPill}>
+              <span className={styles.availDot} aria-hidden="true" />
+              <span>{profile.availabilityLabel}</span>
+              <span className={styles.availSep} aria-hidden="true" />
+              <span className={styles.availLoc}>{profile.location.availability}</span>
             </div>
-          ))}
-        </div>
+          )}
 
-        <div ref={ctaRef} className={styles.ctaRow}>
-          <button type="button" className={styles.primaryBtn} onClick={handleViewProjects}>
-            <span>{content.hero.primaryCta}</span>
-            <span className={styles.primaryBtnCircle} aria-hidden="true">
-              <FiArrowUpRight size={14} />
+          <h1 className={styles.heroTitle}>
+            <span ref={greetingRef} data-plot="" className={styles.greetingRow}>
+              <ClipSlideText text={`Hi, I'm ${profile.name.full}`} />{' '}
+              <span className={styles.waveEmoji}>👋</span>
             </span>
-          </button>
+            <span ref={roleRef} data-plot="" className={styles.roleRow}>
+              <span className={styles.typedBlue}>{typedRole}</span>
+            </span>
+          </h1>
 
-          <a
-            href="/assets/sachin-chauhan-resume.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondaryBtn}
+          <p ref={taglineRef} data-plot="" className={styles.taglineStatement}>
+            <ClipSlideText text="I craft" />
+            <span data-plot="" data-plot-kind="image" className={styles.inlineBadge}>
+              <SkillBrandIcon name="React.js" size={14} colored />
+            </span>
+            <ClipSlideText text="Web apps," className={styles.stmtStrong} />{' '}
+            <ClipSlideText text="integrate" className={styles.stmtMuted} />
+            <span data-plot="" data-plot-kind="image" className={styles.inlineBadge}>
+              <SkillBrandIcon name="Claude" size={14} colored />
+            </span>
+            <ClipSlideText text="Modern AI" className={styles.stmtStrong} />{' '}
+            <ClipSlideText text="and scale" className={styles.stmtMuted} />{' '}
+            <ClipSlideText
+              text="Full-Stack SaaS."
+              className={styles.stmtAccent}
+              letterClassName={styles.stmtAccentLetter}
+            />
+          </p>
+
+          <div ref={pillsRef} data-plot-frame="" className={styles.specialtyDock}>
+            {SPECIALTIES.map((item) => (
+              <div key={item.title} data-plot="" className={styles.specialtyItem}>
+                <ClipSlideText text={item.title} className={styles.specialtyTitle} />
+                <ClipSlideText text={item.stack} className={styles.specialtyStack} />
+              </div>
+            ))}
+          </div>
+
+          <div ref={ctaRef} className={styles.ctaRow}>
+            <button type="button" data-plot="" className={styles.primaryBtn} onClick={handleViewProjects}>
+              <span>{content.hero.primaryCta}</span>
+              <span className={styles.primaryBtnCircle} aria-hidden="true">
+                <FiArrowUpRight size={14} />
+              </span>
+            </button>
+
+            <a
+              href="/assets/sachin-chauhan-resume.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-plot=""
+              className={styles.secondaryBtn}
+            >
+              <FiFileText size={14} aria-hidden="true" />
+              <span>{content.hero.resumeCta}</span>
+            </a>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleExploreAbout}
+            className={styles.scrollCue}
+            aria-label="Scroll to About section"
           >
-            <FiFileText size={14} aria-hidden="true" />
-            <span>{content.hero.resumeCta}</span>
-          </a>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleExploreAbout}
-          className={styles.scrollCue}
-          aria-label="Scroll to About section"
-        >
-          <span>Scroll to explore</span>
-          <FiArrowDown size={13} aria-hidden="true" />
-        </button>
+            <span>Scroll to explore</span>
+            <FiArrowDown size={13} aria-hidden="true" />
+          </button>
+        </PlotReveal>
       </div>
+
+      <button
+        type="button"
+        onClick={() => setSketchRun((r) => r + 1)}
+        className={styles.replaySketchBtn}
+        aria-label="Replay pencil sketch reveal"
+      >
+        <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-3.5">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Replay</span>
+      </button>
 
       {/* Bottom Tech Stack Marquee */}
       <div ref={tickerRef} className={styles.techStripWrap} aria-label="Core technology stack">

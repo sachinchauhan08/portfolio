@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react'
 import { gsap } from '@/lib/gsap'
 import { FiMapPin, FiBriefcase } from 'react-icons/fi'
 import profile from '@/lib/profile'
+import AnimatedHeading3 from '@/components/ui/AnimatedHeading3'
+import ClipSlideText from '@/components/ui/ClipSlideText'
 import styles from '@/styles/sections/WorkExperienceSection.module.css'
 
 const EXPS = profile.experience
@@ -24,17 +26,39 @@ export default function WorkExperienceSection() {
     const isMobileOrTablet = typeof window !== 'undefined' && window.innerWidth <= 1024
 
     function resetAnim() {
+      const letters = section.querySelectorAll('[data-clip-letter]')
       tlRef.current?.kill()
+      gsap.killTweensOf(letters)
       gsap.set(headerRef.current, { opacity: 0, y: 24 })
       rowRefs.current.forEach(el => el && gsap.set(el, { opacity: 0, y: 26 }))
+      if (letters.length) {
+        gsap.set(letters, { y: '-115%', opacity: 0 })
+      }
     }
 
     function playAnim() {
       resetAnim()
+      const letters = section.querySelectorAll('[data-clip-letter]')
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const tl = gsap.timeline()
       tlRef.current = tl
 
       tl.to(headerRef.current, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0)
+
+      if (letters.length) {
+        if (reduced) {
+          gsap.set(letters, { y: '0%', opacity: 1 })
+        } else {
+          tl.to(letters, {
+            y: '0%',
+            opacity: 1,
+            duration: 0.5,
+            stagger: 0.015,
+            ease: 'power3.out',
+            clearProps: 'transform,willChange',
+          }, 0.14)
+        }
+      }
 
       EXPS.forEach((_, i) => {
         tl.to(rowRefs.current[i], {
@@ -93,11 +117,16 @@ export default function WorkExperienceSection() {
         <header ref={headerRef} className={styles.header}>
           <div className={styles.eyebrowWrap}>
             <span className={styles.eyebrowLine} />
-            <span className={styles.eyebrow}>Career Timeline</span>
+            <ClipSlideText text="Career Timeline" className={styles.eyebrow} />
           </div>
           <div className={styles.titleRow}>
             <h2 className={styles.title}>
-              Work <span className={styles.titleAccent}>Experience</span>
+              <ClipSlideText text="Work" />{' '}
+              <ClipSlideText
+                text="Experience"
+                className={styles.titleAccent}
+                letterClassName={styles.titleAccentLetter}
+              />
             </h2>
             <span className={styles.countBadge}>
               {String(EXPS.length).padStart(2, '0')} {EXPS.length === 1 ? 'Role' : 'Roles'}
@@ -145,7 +174,9 @@ export default function WorkExperienceSection() {
                   <div className={styles.contentCol}>
                     <div className={styles.headRow}>
                       <div className={styles.companyBlock}>
-                        <h3 className={styles.company}>{exp.company}</h3>
+                        <AnimatedHeading3 className={styles.company} triggerOnScroll={false}>
+                          {exp.company}
+                        </AnimatedHeading3>
                         <span className={styles.role}>
                           <FiBriefcase size={13} className={styles.metaIcon} />
                           {exp.role}

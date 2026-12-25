@@ -88,6 +88,10 @@
 }
 
 .titleAccent {
+  display: inline;
+}
+
+.titleAccentLetter {
     background: var(--accent-gradient);
     background-clip: text;
     -webkit-text-fill-color: transparent;

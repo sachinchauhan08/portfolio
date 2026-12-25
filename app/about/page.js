@@ -1,6 +1,7 @@
 import { FiUser, FiAward, FiCheckCircle, FiBriefcase, FiBookOpen } from 'react-icons/fi'
 import SiteHeader from '@/components/ui/SiteHeader'
 import SiteFooter from '@/components/ui/SiteFooter'
+import AnimatedHeading3 from '@/components/ui/AnimatedHeading3'
 import profile from '@/lib/profile'
 import { SITE_URL } from '@/lib/siteConfig'
 import styles from '@/styles/LegalPage.module.css'
@@ -58,9 +59,9 @@ export default function AboutPage() {
             <h2 className={styles.sectionTitle}>Professional Experience</h2>
             {profile.experience.map((exp) => (
               <div key={exp.id} className={styles.experienceItem}>
-                <h3 className={styles.experienceRole}>
-                  {exp.role} &bull; {exp.company}
-                </h3>
+                <AnimatedHeading3 className={styles.experienceRole} triggerOnScroll={false}>
+                  {`${exp.role} \u2022 ${exp.company}`}
+                </AnimatedHeading3>
                 <span className={styles.experiencePeriod}>
                   {exp.period} – {exp.periodEnd}
                 </span>

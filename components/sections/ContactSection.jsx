@@ -17,6 +17,7 @@ import {
 import { FaWhatsapp } from 'react-icons/fa'
 import profile from '@/lib/profile'
 import SkillBrandIcon from '@/components/ui/SkillBrandIcon'
+import ClipSlideText from '@/components/ui/ClipSlideText'
 import styles from '@/styles/sections/ContactSection.module.css'
 
 const PAGE_NAV = [
@@ -91,13 +92,19 @@ export default function ContactSection() {
     let isActive = false
 
     function reset() {
+      const letters = section.querySelectorAll('[data-clip-letter]')
       gsap.killTweensOf(items)
+      gsap.killTweensOf(letters)
       gsap.set(items, { opacity: 0, y: 24 })
+      if (letters.length) {
+        gsap.set(letters, { y: '-115%', opacity: 0 })
+      }
     }
 
     function play() {
       reset()
       setShowLastName(false)
+      const letters = section.querySelectorAll('[data-clip-letter]')
       gsap.to(items, {
         opacity: 1,
         y: 0,
@@ -105,6 +112,17 @@ export default function ContactSection() {
         stagger: 0.1,
         ease: 'power3.out',
       })
+      if (letters.length) {
+        gsap.to(letters, {
+          y: '0%',
+          opacity: 1,
+          duration: 0.5,
+          stagger: 0.015,
+          delay: 0.14,
+          ease: 'power3.out',
+          clearProps: 'transform,willChange',
+        })
+      }
     }
 
     if (reduce) {
@@ -150,8 +168,8 @@ export default function ContactSection() {
         <header ref={topRef} className={styles.topRow}>
           <div className={styles.headlineBlock}>
             <h2 className={styles.headline}>
-              Have a project in mind?
-              <span className={styles.headlineMuted}>Let&apos;s talk.</span>
+              <ClipSlideText text="Have a project in mind?" />
+              <ClipSlideText text="Let's talk." className={styles.headlineMuted} />
             </h2>
           </div>
 

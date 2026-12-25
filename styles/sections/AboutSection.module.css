@@ -238,9 +238,33 @@
 }
 
 .headingAccent {
+  display: inline-block;
+}
+
+.headingAccentLetter {
   background: var(--accent-gradient);
   background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+.clipTextRoot {
+  display: inline;
+}
+
+.clipWord {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.clipSlot {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.clipLetter {
+  display: inline-block;
+  will-change: transform, opacity;
 }
 
 .headingRole {

@@ -1,10 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import Cursor from "@/components/ui/Cursor";
-import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
-import WhatsAppButton from "@/components/ui/WhatsAppButton";
-import ChatbotLoader from "@/components/ui/ChatbotLoader";
+import PortfolioWidgets from "@/components/ui/PortfolioWidgets";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { SITE_URL } from '@/lib/siteConfig';
 import profile from '@/lib/profile';
@@ -164,10 +161,7 @@ export default function RootLayout({ children }) {
           })}
         </Script>
         <ThemeProvider>
-          <Cursor />
-          <ScrollProgressBar />
-          <WhatsAppButton />
-          <ChatbotLoader />
+          <PortfolioWidgets />
           {children}
           <Analytics />
         </ThemeProvider>
